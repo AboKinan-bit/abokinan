@@ -681,6 +681,7 @@ async function boot(){
   if(cloud!=null&&loc&&isDirty()&&!OVR){try{S=merge(S,await open(loc))}catch(e){}}
   S.del=S.del||{};
   render();setTheme(TH);bkCheck();
+  try{shield()}catch(e){}
   if(!DOC)sy('r','غير مرتبط بالسحابة');else if(cloud==null)save();else pull();
   setInterval(()=>{if(!document.hidden)pull()},120000);
   setTimeout(()=>tgSync(false),2500);fxhLoad();setInterval(()=>{if(!document.hidden)tgSync(false)},180000);
@@ -1426,7 +1427,7 @@ function alSet(v){try{localStorage.setItem(ALK,String(v))}catch(e){}LAST=Date.no
 let PST=null,PSAT=0;
 function psClock(){const d=new Date();$('#psc').textContent=d.toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'});$('#psd').textContent=d.toLocaleDateString('ar-SY-u-nu-latn',{weekday:'long',day:'numeric',month:'long'})}
 function shield(){if(LOCKED)return;LOCKED=true;PSAT=Date.now();const a=document.activeElement;if(a&&a.blur)a.blur();psClock();PST=setInterval(psClock,15000);$('#ps').classList.add('on')}
-function unshield(e){if(!LOCKED||Date.now()-PSAT<400)return;if(e){e.preventDefault();e.stopPropagation()}LOCKED=false;clearInterval(PST);$('#ps').classList.remove('on');LAST=Date.now();pull()}
+function unshield(e){if(!LOCKED||Date.now()-PSAT<400)return;if(e){e.preventDefault();e.stopPropagation()}LOCKED=false;clearInterval(PST);$('#ps').classList.remove('on');LAST=Date.now();pull();setTimeout(()=>tgSync(false),300)}
 function alTick(){const m=alGet();if(!m||LOCKED)return;if(Date.now()-LAST>=m*60000)shield()}
 ['keydown','pointerdown','touchstart'].forEach(t=>addEventListener(t,e=>{if(LOCKED)unshield(e)},{capture:true}));
 ['pointerdown','mousemove','keydown','touchstart','wheel','scroll'].forEach(e=>addEventListener(e,()=>{if(!LOCKED)LAST=Date.now()},{passive:true,capture:true}));
