@@ -47,6 +47,7 @@ header button,header .btn{min-height:44px;padding:5px 12px;font-size:14px;font-w
 .film strong{display:block;font-size:15.5px;font-weight:600;line-height:1.35;margin:9px 4px 0;overflow-wrap:anywhere}
 .film small{display:block;font-size:13px;line-height:1.5;color:var(--mu);margin:0 4px}
 .film .lk{color:var(--ex);font-weight:600}
+#igbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.ck{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.ck input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--pr)}
 #more{margin:18px auto 0;display:flex}
 dialog{width:min(600px,calc(100vw - 20px));max-height:92dvh;overflow:auto;border:1px solid var(--br);border-radius:22px;padding:18px;background:var(--card);color:var(--tx);box-shadow:inset 0 3px 0 var(--ac)}
 dialog::backdrop{background:#0b1322b0}dialog h2{margin:0 0 12px;font-size:19px;font-weight:600}
@@ -93,6 +94,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}.two{display:grid;grid-tem
 <div id="msg" role="status">عم يفتح الأرشيف…</div>
 <div id="fill" class="box row" hidden><span id="fillt" style="flex:1 1 220px"></span><button id="fillw">ورجيني</button><button id="fillb">كمّل المعلومات</button></div>
 <section id="empty" class="box" hidden><h2>الأرشيف فاضي</h2><p>اضغط «إضافة فيلم» واكتب اسمه. وإذا بدك تجيب تقييماتك القديمة من IMDb، افتح «الإعدادات».</p></section>
+<div id="igbar" class="box" hidden><label class="ck"><input type="checkbox" id="igep">لا تعتبر الحلقة ناقصة إذا مالها وصف</label><button id="igall">تجاهل كل الظاهرين</button></div>
 <p id="sum" hidden></p><div id="grid"></div><button id="more" hidden>عرض المزيد</button>
 
 <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">إضافة فيلم</h2>
@@ -107,7 +109,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}.two{display:grid;grid-tem
 <div class="two"><div><label for="f_t">الاسم</label><input id="f_t" class="ltr"></div><div><label for="f_ta">الاسم بالعربي</label><input id="f_ta"></div>
 <div><label for="f_y">السنة</label><input id="f_y" inputmode="numeric" maxlength="4"></div><div><label for="f_dt">تاريخ التقييم</label><input id="f_dt" type="date"></div></div>
 <label for="f_d">المخرج (افصل بين الأسماء بفاصلة)</label><input id="f_d" class="ltr"><label for="f_c">الممثلين</label><input id="f_c" class="ltr"><label for="f_ds">الوصف</label><textarea id="f_ds" dir="auto" rows="3"></textarea><label for="f_g">التصنيف</label><input id="f_g" class="ltr" placeholder="Crime, Drama"></details>
-<div class="row end"><button id="save" class="main">حفظ</button><button id="close">إغلاق</button><a id="imdb" class="btn" target="_blank" rel="noopener">صفحته على IMDb</a><button id="del">حذف</button></div></dialog>
+<div class="row end"><button id="save" class="main">حفظ</button><button id="close">إغلاق</button><a id="imdb" class="btn" target="_blank" rel="noopener">صفحته على IMDb</a><button id="ign" hidden></button><button id="del">حذف</button></div></dialog>
 
 <dialog id="set" aria-labelledby="sh"><h2 id="sh">الإعدادات</h2>
 <label for="key">مفتاح OMDb (المصدر الأول للمعلومات والأغلفة)</label><div class="row" style="flex-wrap:nowrap"><input id="key" class="ltr" autocomplete="off" spellcheck="false"><button id="keyb" class="main" style="flex:none">حفظ</button></div>
@@ -176,7 +178,7 @@ const pics={},art=f=>{if(!f.pi)return f.p;const im=f.pid||f.id,k=im+'@'+f.pi;if(
 const cover=(u,t,b='')=>`<span class="cov"><em>${esc(t)}</em>${poster(u)||/^data:image\/jpeg/.test(u||'')?`<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}${b}</span>`;
 const say=t=>{$('msg').textContent=t||'';$('msg').hidden=!t};
 const FS=['q','genre','kind','list','min','sort'];
-let col=null,ready=false,raw={},key='',tkey='',films=[],shown=60,cur=null,pick=null,rate=0,filling=false,stop=false,seq=0,gen=0,dbf=null,auto=false;
+let col=null,ready=false,raw={},key='',tkey='',igep=false,lackShown=[],films=[],shown=60,cur=null,pick=null,rate=0,filling=false,stop=false,seq=0,gen=0,dbf=null,auto=false;
 
 const build=()=>{
   films=Object.entries(raw).filter(([,f])=>f&&!f.del&&f.t).map(([id,f])=>{const x={...f,id,d:arr(f.d),c:arr(f.c),g:arr(f.g)};
@@ -184,8 +186,9 @@ const build=()=>{
   const v=$('genre').value,gs=[...new Set(films.flatMap(f=>f.g))].sort();
   $('genre').innerHTML='<option value="">كل التصنيفات</option>'+gs.map(g=>`<option value="${esc(g)}">${esc(AR[g]||g)}</option>`).join('');$('genre').value=gs.includes(v)?v:''};
 const gname=(f,pick)=>{const g=pick&&f.g.includes(pick)?pick:f.g[0];return g?AR[g]||g:'بدون تصنيف'};
-const lacks=f=>!(f.p||f.pi)||!f.c?.length||!f.ds;
-const miss=f=>[!(f.p||f.pi)&&'غلاف',!f.c?.length&&'ممثلين',!f.ds&&'وصف'].filter(Boolean).join(' و');
+const noDs=f=>!f.ds&&!(igep&&/episode/i.test(f.k||'')); // episodes may be excused from having a description
+const lacks=f=>!f.ig&&(!(f.p||f.pi)||!f.c?.length||noDs(f));
+const miss=f=>[!(f.p||f.pi)&&'غلاف',!f.c?.length&&'ممثلين',noDs(f)&&'وصف'].filter(Boolean).join(' و');
 const need=()=>films.filter(f=>/^tt/.test(f.id)&&lacks(f)&&((tkey&&!f.xt)||(key&&(f.x||0)<2)));
 const draw=()=>{
   if(!ready)return;const any=films.length>0;$('empty').hidden=any;$('tools').hidden=$('sum').hidden=$('grid').hidden=!any;
@@ -199,7 +202,8 @@ const draw=()=>{
   let last=null;const cnt={};if(v.sort==='g')for(const f of r){const k=gname(f,v.genre);cnt[k]=(cnt[k]||0)+1}
   $('grid').innerHTML=r.slice(0,shown).map(f=>{const k=gname(f,v.genre),head=v.sort==='g'&&k!==last?`<h2>${esc(k)} <small>${cnt[k]}</small></h2>`:'';last=k;const hit=ts.length?f.c.filter(c=>ts.some(t=>norm(c).includes(t))):[];
     return head+`<button class="film" data-id="${esc(f.id)}">${cover(art(f),f.t,`<b class="${f.r?'':'no'}">${f.r?esc(f.r):'بدي شوفه'}</b>`)}<strong><bdi>${esc(f.t)}</bdi></strong><small>${[f.y,f.d[0]].filter(Boolean).map(s=>`<bdi>${esc(s)}</bdi>`).join(' · ')}</small>${v.list==='lk'?`<small class="lk">ناقص: ${miss(f)}</small>`:''}${hit.length?`<small>تمثيل <bdi>${esc(hit.join(', '))}</bdi></small>`:''}</button>`}).join('');
-  $('more').hidden=r.length<=shown;
+  $('more').hidden=r.length<=shown;$('igbar').hidden=v.list!=='lk';$('igep').checked=igep;$('igall').hidden=!r.length;$('igall').textContent=`تجاهل الكل (${r.length})`;lackShown=v.list==='lk'?r.map(f=>f.id):[];
+  if(v.list==='lk'&&!r.length)$('sum').textContent='ما في شي ناقص.';
   const n=need().length;if(!filling){$('fill').hidden=!n;$('fillt').textContent=n===1?`«${need()[0].t}» ناقصه ${miss(need()[0])}.`:`في ${n} عمل ناقصهم غلاف أو ممثلين أو وصف.`}};
 let raf=0;const later=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{build();draw()})};
 
@@ -267,6 +271,7 @@ const mode=()=>{const f=cur?films.find(x=>x.id===cur):pick,man=$('man').open&&!f
   $('card').hidden=!f;$('rate').hidden=$('save').hidden=!f&&!man;$('man').hidden=!f&&!man;$('rl').textContent=!cur&&pick?'اضغط تقييمك وبينحفظ فوراً':'تقييمي';
   $('save').textContent=!cur&&pick&&!rate?'حفظ بدون تقييم (بدي شوفه)':'حفظ';
   const id=cur||pick?.id||'';$('imdb').hidden=!f;$('imdb').href=/^tt\d+$/.test(id)?'https://www.imdb.com/title/'+id+'/':'https://www.imdb.com/find/?q='+encodeURIComponent(f?.t||'');
+  const all=f&&cur&&(f.ig||lacks(f));$('ign').hidden=!all;if(all)$('ign').textContent=f.ig?'رجّعه للناقصين':'تجاهل الناقص';
   if(f){const N=L=>L.map(n=>`<button class="n" data-n="${esc(n)}"><bdi>${esc(n)}</bdi></button>`).join('');
     $('card').innerHTML=`<div>${cover(art(f),f.t)}${cur?`<button id="chg" style="width:100%;margin-top:8px;padding:6px">${f.p||f.pi?'غيّر الغلاف':'ضيف غلاف'}</button>`:''}</div>`+`<div><h3><bdi>${esc(f.t)}</bdi></h3><p>${[f.ta,f.y,f.i?'IMDb '+f.i:''].filter(Boolean).map(s=>`<bdi>${esc(s)}</bdi>`).join(' · ')}</p><p>${esc(arr(f.g).map(g=>AR[g]||g).join('، '))}</p>${arr(f.d).length?`<p>${series(f)?'صنّاع العمل':'إخراج'}<br>${N(arr(f.d))}</p>`:''}${arr(f.c).length?`<p>تمثيل<br>${N(arr(f.c))}</p>`:''}</div>${f.ds?`<p class="plot" dir="auto">${esc(f.ds)}</p>`:''}`}};
 const form=f=>{for(const k of ['t','ta','y','dt','n','ds'])$('f_'+k).value=f?.[k]||'';for(const k of ['d','c','g'])$('f_'+k).value=arr(f?.[k]).join(', ')};
@@ -339,6 +344,10 @@ $('keyb').onclick=async()=>{const k=$('key').value.trim();if(!k)return;$('keyb')
 $('tkb').onclick=async()=>{const k=$('tk').value.trim();if(!k)return;$('tkb').disabled=true;$('tkm').textContent='عم يجرّب المفتاح…';
   try{await tmdb('movie/278',{},k);tkey=k;col.doc('flm-cfg').set({tmdb:k},{merge:true}).catch(()=>{$('tkm').textContent='المفتاح شغال بس ما انحفظ. جرّب مرة تانية.'});const n=need().length;$('tkm').textContent='المفتاح شغال وانحفظ.'+(n?` بلّش يكمّل ${n} عمل، سكّر الإعدادات وتابع.`:'');draw();if(n&&!filling)fillAll()}catch(e){$('tkm').textContent=e.message}$('tkb').disabled=false};
 $('imp').onclick=()=>$('file').click();$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)importCSV(await f.text())};$('exp').onclick=backup;$('wipe').onclick=wipe;$('wyes').onclick=wipeYes;$('wno').onclick=()=>{$('wbox').hidden=true};
+$('igep').onchange=()=>{igep=$('igep').checked;col.doc('flm-cfg').set({igep},{merge:true}).catch(()=>say('ما انحفظ الخيار. جرّب مرة تانية.'));draw()};
+const ignore=(ids,on)=>{const ch={};for(const id of ids){ch[id]={ig:on?1:0};raw[id]={...raw[id],...ch[id]}}store(ch);build();draw()};
+$('igall').onclick=()=>{const ids=[...lackShown];ignore(ids,true);$('msg').hidden=false;$('msg').innerHTML=`تجاهلنا ${ids.length} عمل. <button id="igundo">تراجع</button>`;$('igundo').onclick=()=>{ignore(ids,false);say('رجعوا للناقصين.')}};
+$('ign').onclick=()=>{const on=!raw[cur].ig;ignore([cur],on);mode();$('dmsg').textContent=on?'ما عاد ينحسب ناقص.':'رجع للناقصين.'};
 $('fillb').onclick=fillAll;$('fillw').onclick=()=>{for(const i of FS)if(i!=='sort')$(i).value='';$('list').value='lk';shown=60;draw();$('sum').scrollIntoView({block:'start',behavior:'smooth'})};$('more').onclick=()=>{shown+=60;draw()};for(const i of FS)$(i).addEventListener('input',()=>{shown=60;draw()});
 try{const o=localStorage.getItem('flm_sort');if(o&&[...$('sort').options].some(x=>x.value===o))$('sort').value=o}catch(e){}
 $('sort').addEventListener('change',()=>{try{localStorage.setItem('flm_sort',$('sort').value)}catch(e){}});
@@ -355,7 +364,7 @@ const late=setTimeout(()=>{if(!ready&&$('login').hidden)say('الأرشيف ما
 fbReady.then(({fs,uid})=>{
   dbf=fs;col=fs.collection('abokinan/users/'+uid);const D=firebase.firestore.FieldPath.documentId();
   col.where(D,'>=','flm-').where(D,'<','flm.').onSnapshot({includeMetadataChanges:true},sn=>{
-    const ch=sn.docChanges().length;raw={};key=tkey='';for(const d of sn.docs){if(d.id==='flm-cfg'){key=d.data().key||'';tkey=d.data().tmdb||''}else Object.assign(raw,d.data().m)}
+    const ch=sn.docChanges().length;raw={};key=tkey='';igep=false;for(const d of sn.docs){if(d.id==='flm-cfg'){key=d.data().key||'';tkey=d.data().tmdb||'';igep=!!d.data().igep}else Object.assign(raw,d.data().m)}
     if(!ready){if(sn.empty&&sn.metadata.fromCache)return;ready=true;clearTimeout(late);say('');$('add').disabled=$('opt').disabled=false;build();draw();if(!key&&!tkey)say('أول شي حط مفتاح OMDb من زر «الإعدادات» فوق، مرة وحدة بس.')}
     else if(ch)later();
     if(!auto&&!sn.metadata.fromCache){auto=true;if(need().length&&!filling)fillAll()}
