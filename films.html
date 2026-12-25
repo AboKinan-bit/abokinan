@@ -34,7 +34,10 @@ header{display:flex;gap:10px;align-items:center;justify-content:space-between;ma
 @media(max-width:480px){#th span,#opt svg{display:none}header .row{gap:5px;flex-wrap:nowrap}}
 h1{margin:0;font-size:21px;font-weight:700;color:#fff;display:flex;align-items:center;gap:10px}h1 svg{color:var(--ac);flex:none}
 header button,header .btn{min-height:44px;padding:5px 12px;font-size:14px;font-weight:400;border:1px solid #ffffff38;border-radius:20px;background:#1c2b4b;color:#fff}
-#add{width:100%;min-height:104px;margin-bottom:12px;padding:8px 18px;gap:16px;justify-content:flex-start;text-align:start;border:0;border-radius:22px;color:#fff;background:linear-gradient(to left,#1F4E8C 35%,#12776f)}
+#acts{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;margin-bottom:12px}@media(max-width:640px){#acts{grid-template-columns:minmax(0,1fr);gap:10px}}
+#sug{min-height:104px;padding:8px 16px;gap:14px;justify-content:flex-start;text-align:start;border:1.5px solid #C9973A;border-radius:22px;background:#13203B;color:#fff}#sug svg{flex:none}#sug b{display:block;font-size:20px;font-weight:700;color:#E2B65A}#sug small{font-size:14px;font-weight:400;color:#d5ddee}@media(max-width:640px){#sug{min-height:84px}#sug svg{width:56px;height:64px;margin-inline:12px}}
+#sgo{width:100%;margin-top:12px}.pickcard{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;margin-top:14px}.pickcard h3{font-size:21px;line-height:1.3;margin:0 0 6px}.pickcard p{margin:0 0 8px;font-size:15px}.pickcard .plot{grid-column:1/-1;margin:0;padding-top:10px;border-top:1px solid var(--br)}.why{color:var(--pr);font-weight:600}@media(max-width:480px){.pickcard{grid-template-columns:108px minmax(0,1fr);gap:12px}.pickcard h3{font-size:18px}}
+#add{width:100%;min-height:104px;padding:8px 18px;gap:16px;justify-content:flex-start;text-align:start;border:0;border-radius:22px;color:#fff;background:linear-gradient(to left,#1F4E8C 35%,#12776f)}
 #add svg{flex:none;overflow:visible}#add span{flex:1}#add b{display:block;font-size:23px;font-weight:700;line-height:1.35}#add small{font-size:14.5px;font-weight:400;color:#e3ebf8}
 #add i{flex:none;width:46px;height:46px;display:grid;place-items:center;font:300 32px/1 Tahoma,sans-serif;background:#E2B65A;color:#13203B;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
 #add .arm{transform-origin:101px 37.5px;transform:rotate(14deg);transition:transform .16s ease-in}#add:hover .arm,#add:active .arm{transform:none}
@@ -83,7 +86,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}.two{display:grid;grid-tem
 #login button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:42px}#login .p{background:var(--pr);color:var(--onpr);font-weight:600}#login .t{background:none;color:var(--pr)}
 </style></head><body><main>
 <header><h1><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></svg>أفلامي</h1><div class="row"><button id="opt" disabled><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:inherit"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h9M17 18h3"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="18" r="2"/></svg>الإعدادات</button><button id="th"></button><a class="btn" href="./">رجوع</a></div></header>
-<button id="add" disabled><svg viewBox="0 0 120 96" width="104" height="84" aria-hidden="true">
+<div id="acts"><button id="add" disabled><svg viewBox="0 0 120 96" width="104" height="84" aria-hidden="true">
 <ellipse cx="62" cy="91" rx="46" ry="4" fill="#0b1322" opacity=".28"/>
 <rect x="16" y="38" width="90" height="50" rx="6" fill="#13203B"/><path d="M16 52h90" stroke="#E2B65A" stroke-width="2"/>
 <g fill="none" stroke="#E2B65A" stroke-width="1.6"><rect x="86" y="61" width="11" height="11"/><rect x="86" y="61" width="11" height="11" transform="rotate(45 91.5 66.500)"/></g>
@@ -91,6 +94,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}.two{display:grid;grid-tem
 <clipPath id="k1"><rect x="16" y="38" width="90" height="13" rx="3"/></clipPath><rect x="16" y="38" width="90" height="13" rx="3" fill="#F4F6FB"/><g clip-path="url(#k1)" fill="#13203B"><path d="M20 38h12l-8 13H12zM44 38h12l-8 13H36zM68 38h12l-8 13H60zM92 38h12l-8 13H84z"/></g>
 <g class="arm"><clipPath id="k2"><rect x="16" y="24" width="90" height="13" rx="3"/></clipPath><rect x="16" y="24" width="90" height="13" rx="3" fill="#E2B65A"/><g clip-path="url(#k2)" fill="#13203B"><path d="M12 24h12l8 13H20zM36 24h12l8 13H44zM60 24h12l8 13H68zM84 24h12l8 13H92z"/></g></g>
 <circle cx="101" cy="37.500" r="3.200" fill="#C9973A"/></svg><span><b>إضافة فيلم</b><small>اكتب اسمه، وقيّمه</small></span><i aria-hidden="true">+</i></button>
+<button id="sug" disabled><svg viewBox="0 0 80 92" width="70" height="80" aria-hidden="true"><g fill="#F6E3B4"><circle cx="24" cy="30" r="11"/><circle cx="40" cy="22" r="13"/><circle cx="57" cy="30" r="11"/><circle cx="32" cy="36" r="10"/><circle cx="49" cy="36" r="10"/></g><g fill="#E2B65A"><circle cx="37" cy="19" r="4"/><circle cx="55" cy="31" r="3.500"/><circle cx="25" cy="31" r="3.500"/></g><path d="M14 38h52l-7 48H21z" fill="#F4F6FB"/><path d="M14 38h10l3 48h-6zM35 38h10l-1 48h-8zM56 38h10l-7 48h-6z" fill="#B3364A"/></svg><span><b>اقترح لي</b><small>على ذوقك وتقييماتك</small></span></button></div>
 <section id="tools" hidden>
 <input id="q" type="search" placeholder="اسم فيلم، مخرج، ممثل أو تصنيف" aria-label="بحث" autocomplete="off">
 <div class="filters">
@@ -119,6 +123,11 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}.two{display:grid;grid-tem
 <div><label for="f_y">السنة</label><input id="f_y" inputmode="numeric" maxlength="4"></div><div><label for="f_dt">تاريخ التقييم</label><input id="f_dt" type="date"></div></div>
 <label for="f_d">المخرج (افصل بين الأسماء بفاصلة)</label><input id="f_d" class="ltr"><label for="f_c">الممثلين</label><input id="f_c" class="ltr"><label for="f_ds">الوصف</label><textarea id="f_ds" dir="auto" rows="3"></textarea><label for="f_g">التصنيف</label><input id="f_g" class="ltr" placeholder="Crime, Drama"></details>
 <div class="row end"><button id="save" class="main">حفظ</button><button id="close">إغلاق</button><a id="imdb" class="btn" target="_blank" rel="noopener">صفحته على IMDb</a><button id="ign" hidden></button><button id="del">حذف</button></div></dialog>
+
+<dialog id="sg" aria-labelledby="gh"><h2 id="gh">اقترح لي</h2>
+<div class="two"><div><label for="gk" style="margin-top:0">شو بدك تشوف؟</label><select id="gk"><option value="movie">فيلم</option><option value="tv">مسلسل</option><option value="">أي شي</option></select></div><div><label for="gg" style="margin-top:0">التصنيف</label><select id="gg"></select></div></div>
+<button id="sgo" class="main">اقترح لي</button><p id="gm" role="status" style="margin:10px 0 0"></p><div id="gc"></div>
+<div class="row end"><button id="gw" hidden>ضيفه لبدي شوفه</button><button id="gs" hidden>شفته، بدي قيّمه</button><button id="gn" hidden>ما بيهمني</button><a id="gi" class="btn" target="_blank" rel="noopener" hidden>صفحته على IMDb</a><button id="gx">إغلاق</button></div></dialog>
 
 <dialog id="set" aria-labelledby="sh"><h2 id="sh">الإعدادات</h2>
 <label for="key">مفتاح OMDb (المصدر الأول للمعلومات والأغلفة)</label><div class="row" style="flex-wrap:nowrap"><input id="key" class="ltr" autocomplete="off" spellcheck="false"><button id="keyb" class="main" style="flex:none">حفظ</button></div>
@@ -187,7 +196,7 @@ const pics={},art=f=>{if(!f.pi)return f.p;const im=f.pid||f.id,k=im+'@'+f.pi;if(
 const cover=(u,t,b='')=>`<span class="cov"><em>${esc(t)}</em>${poster(u)||/^data:image\/jpeg/.test(u||'')?`<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}${b}</span>`;
 const say=t=>{$('msg').textContent=t||'';$('msg').hidden=!t};
 const FS=['q','genre','kind','list','min','sort'];
-let col=null,ready=false,raw={},key='',tkey='',igep=false,lackShown=[],films=[],shown=60,cur=null,pick=null,rate=0,filling=false,stop=false,seq=0,gen=0,dbf=null,auto=false;
+let col=null,ready=false,raw={},key='',tkey='',igep=false,nah={},lackShown=[],films=[],shown=60,cur=null,pick=null,rate=0,filling=false,stop=false,seq=0,gen=0,dbf=null,auto=false;
 
 const build=()=>{
   films=Object.entries(raw).filter(([,f])=>f&&!f.del&&f.t).map(([id,f])=>{const x={...f,id,d:arr(f.d),c:arr(f.c),g:arr(f.g)};
@@ -331,6 +340,50 @@ const save=()=>{
   if(!cur){f.at=Date.now();f.k??='Movie'}
   store({[id]:f});$('dlg').close();say(`انحفظ «${t}»`+(rate?` بتقييم ${rate}.`:' بقائمة بدي شوفه.'))};
 const remove=()=>{const id=cur,t=raw[id].t;store({[id]:{del:true}});$('dlg').close();$('msg').hidden=false;$('msg').innerHTML=`انحذف «<bdi>${esc(t)}</bdi>». <button id="undo">تراجع</button>`;$('undo').onclick=()=>{store({[id]:{del:false}});say('رجع لمكانه.')}};
+// Suggestions: TMDB recommendations for a few titles he rated high, scored by how he rates each genre
+const GID={Action:[28,10759],Adventure:[12,10759],Animation:[16,16],Comedy:[35,35],Crime:[80,80],Documentary:[99,99],Drama:[18,18],Family:[10751,10751],Fantasy:[14,10765],History:[36,0],Horror:[27,0],Music:[10402,0],Mystery:[9648,9648],Romance:[10749,0],'Sci-Fi':[878,10765],Thriller:[53,0],War:[10752,10768],Western:[37,37]};
+let pool=[],offered=new Set,sgKey='',sug=null,sgRun=0;
+const ggFill=()=>{const v=$('gg').value,k=$('gk').value;$('gg').innerHTML='<option value="">على ذوقك</option>'+Object.keys(GID).filter(g=>k!=='tv'||GID[g][1]).map(g=>`<option value="${g}">${esc(AR[g])}</option>`).join('');$('gg').value=v;if($('gg').selectedIndex<0)$('gg').value=''};
+const episode=f=>/episode/i.test(f.k||'');
+const buildPool=async(kind,genre)=>{
+  const rated=films.filter(f=>f.r),mean=rated.length?rated.reduce((s,f)=>s+f.r,0)/rated.length:7;
+  const taste={};for(const g in GID){const L=rated.filter(f=>f.g.includes(g));taste[g]=L.length?(L.reduce((s,f)=>s+f.r-mean,0)/(L.length+3)):0}
+  const names=(ids,t)=>Object.keys(GID).filter(g=>GID[g][t==='tv'?1:0]&&ids.includes(GID[g][t==='tv'?1:0]));
+  const key=(t,y)=>norm(t)+'|'+(y||''),seen=new Set;for(const f of films)for(const t of [f.t,f.ot])if(t)for(const d of [-1,0,1])seen.add(key(t,f.y?f.y+d:''));
+  const eps=films.filter(episode).map(f=>norm(f.t)),got={};
+  const take=(x,type,pts,why)=>{const id=type+':'+x.id,t=x.title||x.name,y=parseInt(x.release_date||x.first_air_date)||0,gs=names(x.genre_ids||[],type);
+    if(nah[id]||offered.has(id)||x.adult||(x.vote_count||0)<80||seen.has(key(t,y))||seen.has(key(x.original_title||x.original_name,y))||(type==='tv'&&eps.some(e=>e.startsWith(norm(t)+' '))))return;
+    if((kind&&type!==kind)||(genre&&!gs.includes(genre)))return;
+    const o=got[id]??={id,s:((x.vote_average||6)-6.5)*.7+gs.reduce((s,g)=>s+taste[g],0)/(gs.length||1)*1.5+Math.random()*.6,why:[]};o.s+=pts;if(why&&!o.why.includes(why))o.why.push(why)};
+  let S=rated.filter(f=>f.r>=Math.max(7,mean)&&!episode(f)&&(/^tt/.test(f.id)||f.ti)&&(!kind||(kind==='tv')===series(f)));if(genre&&S.filter(f=>f.g.includes(genre)).length>2)S=S.filter(f=>f.g.includes(genre));
+  const seeds=S.map(f=>[Math.random()**(1/((f.r-5)**2)),f]).sort((a,b)=>b[0]-a[0]).slice(0,7).map(x=>x[1]),ti={};
+  await Promise.all(seeds.map(async f=>{let id=f.ti;if(!id){const j=await tmdb('find/'+f.id,{external_source:'imdb_id'});const m=j?.movie_results?.[0],v=j?.tv_results?.[0];if(!m&&!v)return;id=m?'movie:'+m.id:'tv:'+v.id;ti[f.id]={ti:id}}
+    const [type,n]=id.split(':'),q=await tmdb(type+'/'+n+'/recommendations',{language:'en-US'});(q?.results||[]).forEach((x,i)=>take(x,type,(f.r-5)/4*(1-i/30),f))}));
+  if(Object.keys(ti).length)store(ti);
+  if(Object.keys(got).length<4){ // few or no matches: well rated titles in the chosen or favourite genres
+    const fav=Object.keys(taste).sort((a,b)=>taste[b]-taste[a]).slice(0,4);
+    for(const type of kind?[kind]:['movie','tv']){const i=type==='tv'?1:0,G=genre?[GID[genre][i]]:fav.map(g=>GID[g][i]);if(genre&&!G[0])continue;
+      const q=await tmdb('discover/'+type,{language:'en-US',sort_by:'vote_average.desc','vote_count.gte':'600',include_adult:'false',with_genres:G.filter(Boolean).join('|'),page:String(1+Math.floor(Math.random()*5))});(q?.results||[]).forEach(x=>take(x,type,0,null))}}
+  return Object.values(got).sort((a,b)=>b.s-a.s)};
+const sgBtns=on=>{for(const i of ['gw','gs','gn','gi'])$(i).hidden=!on};
+const suggest=async()=>{const run=++sgRun,kind=$('gk').value,genre=$('gg').value,live=()=>run===sgRun&&$('sg').open;$('sgo').disabled=true;sgBtns(false);$('gc').textContent='';$('gm').textContent='عم يدوّر على شي بيعجبك…';sug=null;
+  try{if(sgKey!==kind+genre){pool=[];sgKey=kind+genre}
+    for(let round=0;round<3&&!sug;round++){if(!pool.length)pool=await buildPool(kind,genre);if(!live())return;
+      while(pool.length){const c=pool.shift();offered.add(c.id);const [type,n]=c.id.split(':'),d=await tdetail(type,n);if(!live())return;if(!d)continue;
+        const {imdb,...f}=d,id=/^tt\d+$/.test(imdb)?imdb:'mt'+type[0]+n;if(raw[id]&&!raw[id].del)continue;
+        if(key&&id.startsWith('tt')){const o=await omdb({i:id}).catch(()=>null);if(!live())return;if(o){const q=conv(o);if(q.i)f.i=q.i;for(const k of ['p','ds','c','d'])if(!f[k]?.length)f[k]=q[k]}}
+        sug={...f,id,ti:c.id,xt:1,why:c.why};break}}
+    if(!sug){$('gm').textContent='ما لقيت شي جديد بهالاختيار. جرّب تصنيف تاني.';return}
+    const f=sug,W=f.why.sort((a,b)=>b.r-a.r).slice(0,2);$('gm').textContent='';
+    $('gc').innerHTML=`<div class="pickcard"><div>${cover(f.p,f.t)}</div><div><h3><bdi>${esc(f.t)}</bdi></h3><p>${[f.ta,f.y||'',f.i?'IMDb '+f.i:'',f.k==='TV Series'?'مسلسل':''].filter(Boolean).map(x=>`<bdi>${esc(x)}</bdi>`).join(' · ')}</p><p>${esc(f.g.map(g=>AR[g]||g).join('، '))}</p>${W.length?`<p class="why">لأنك عطيت ${W.map(w=>`<bdi>${esc(w.t)}</bdi> ${esc(w.r)}`).join(' و')}</p>`:''}${f.d.length?`<p>${f.k==='TV Series'?'صنّاع العمل':'إخراج'}: <bdi>${esc(f.d.join(', '))}</bdi></p>`:''}${f.c.length?`<p>تمثيل: <bdi>${esc(f.c.slice(0,4).join(', '))}</bdi></p>`:''}</div>${f.ds?`<p class="plot" dir="auto">${esc(f.ds)}</p>`:''}</div>`;
+    sgBtns(true);$('gi').hidden=!f.id.startsWith('tt');$('gi').href='https://www.imdb.com/title/'+f.id+'/'
+  }catch(e){if(live())$('gm').textContent=e.message}finally{if(run===sgRun){$('sgo').disabled=false;$('sgo').textContent=sug?'غيره':'اقترح لي'}}};
+const sgClean=()=>{const {why,...f}=sug;return f};
+$('sug').onclick=()=>{ggFill();$('sg').showModal();if(!tkey){$('gm').textContent='الاقتراحات بدها مفتاح TMDB. حطه من «الإعدادات» وارجع لهون.';$('sgo').disabled=true}else{$('sgo').disabled=false;if(!sug)$('gm').textContent=''}};
+$('gk').onchange=()=>{ggFill();$('sgo').textContent='اقترح لي'};$('gg').onchange=()=>{$('sgo').textContent='اقترح لي'};$('sgo').onclick=suggest;$('gx').onclick=()=>$('sg').close();$('sg').onclose=()=>{sgRun++;$('sgo').textContent='اقترح لي';$('gc').textContent='';sgBtns(false);sug=null};
+$('gw').onclick=()=>{const {id,...f}=sgClean();store({[id]:{...f,r:0,dt:'',del:false,at:Date.now()}});sgBtns(false);$('gm').textContent=`انضاف «${f.t}» لقائمة بدي شوفه.`};
+$('gn').onclick=()=>{const t=sug.ti;nah={...nah,[t]:1};col.doc('flm-cfg').set({nah:{[t]:1}},{merge:true}).catch(()=>{});suggest()};
+$('gs').onclick=()=>{const f=sgClean();$('sg').close();openF();$('find').hidden=true;pick=f;form(f);mode()};
 const CM=$('cm').textContent;
 const ownCover=async file=>{const id=cur;if(!id||!file)return;$('cm').textContent='عم يجهّز الصورة…';
   try{const u=URL.createObjectURL(file),im=new Image;im.src=u;try{await im.decode()}finally{URL.revokeObjectURL(u)}
@@ -373,8 +426,8 @@ const late=setTimeout(()=>{if(!ready&&$('login').hidden)say('الأرشيف ما
 fbReady.then(({fs,uid})=>{
   dbf=fs;col=fs.collection('abokinan/users/'+uid);const D=firebase.firestore.FieldPath.documentId();
   col.where(D,'>=','flm-').where(D,'<','flm.').onSnapshot({includeMetadataChanges:true},sn=>{
-    const ch=sn.docChanges().length;raw={};key=tkey='';igep=false;for(const d of sn.docs){if(d.id==='flm-cfg'){key=d.data().key||'';tkey=d.data().tmdb||'';igep=!!d.data().igep}else Object.assign(raw,d.data().m)}
-    if(!ready){if(sn.empty&&sn.metadata.fromCache)return;ready=true;clearTimeout(late);say('');$('add').disabled=$('opt').disabled=false;build();draw();if(!key&&!tkey)say('أول شي حط مفتاح OMDb من زر «الإعدادات» فوق، مرة وحدة بس.')}
+    const ch=sn.docChanges().length;raw={};key=tkey='';igep=false;for(const d of sn.docs){if(d.id==='flm-cfg'){key=d.data().key||'';tkey=d.data().tmdb||'';igep=!!d.data().igep;nah=d.data().nah||{}}else Object.assign(raw,d.data().m)}
+    if(!ready){if(sn.empty&&sn.metadata.fromCache)return;ready=true;clearTimeout(late);say('');$('add').disabled=$('sug').disabled=$('opt').disabled=false;build();draw();if(!key&&!tkey)say('أول شي حط مفتاح OMDb من زر «الإعدادات» فوق، مرة وحدة بس.')}
     else if(ch)later();
     if(!auto&&!sn.metadata.fromCache){auto=true;if(need().length&&!filling)fillAll()}
   },e=>{clearTimeout(late);say('ما قدرت افتح الأرشيف ('+(e?.code||'?')+').')});
