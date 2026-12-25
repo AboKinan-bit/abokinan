@@ -24,8 +24,13 @@ a{color:var(--pr)}[hidden]{display:none!important}.row{display:flex;flex-wrap:wr
 header{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px;padding:12px 14px;border-radius:20px;color:#F4F6FB;box-shadow:inset 0 -3px 0 var(--ac);background:linear-gradient(to left,var(--ink) 30%,color-mix(in srgb,var(--ink) 55%,transparent)),var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cg fill='none' stroke='%23E2B65A' stroke-width='1' opacity='.45'%3E%3Crect x='12' y='12' width='20' height='20'/%3E%3Crect x='12' y='12' width='20' height='20' transform='rotate(45 22 22)'/%3E%3Ccircle cx='22' cy='22' r='4'/%3E%3Cpath d='M0 0l6 6M44 0l-6 6M0 44l6-6M44 44l-6-6'/%3E%3C/g%3E%3C/svg%3E") repeat;background-size:auto,44px}
 h1{margin:0;font-size:21px;font-weight:700;color:#fff;display:flex;align-items:center;gap:10px}h1 svg{color:var(--ac);flex:none}
 header button,header .btn{min-height:44px;padding:5px 12px;font-size:14px;font-weight:400;border:1px solid #ffffff38;border-radius:20px;background:#1c2b4b;color:#fff}
-#acts{margin-bottom:12px}#acts .main{flex:1}
+#add{width:100%;min-height:104px;margin-bottom:12px;padding:8px 18px;gap:16px;justify-content:flex-start;text-align:start;border:0;border-radius:22px;color:#fff;background:linear-gradient(to left,#1F4E8C 35%,#12776f)}
+#add svg{flex:none;overflow:visible}#add span{flex:1}#add b{display:block;font-size:23px;font-weight:700;line-height:1.35}#add small{font-size:14.5px;font-weight:400;color:#e3ebf8}
+#add i{flex:none;width:46px;height:46px;display:grid;place-items:center;font:300 32px/1 Tahoma,sans-serif;background:#E2B65A;color:#13203B;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+#add .arm{transform-origin:101px 37.5px;transform:rotate(14deg);transition:transform .16s ease-in}#add:hover .arm,#add:active .arm{transform:none}
+@media(max-width:480px){#add{padding:8px 12px;gap:10px}#add svg{width:86px;height:70px}#add b{font-size:20px}}
 #q{min-height:50px;font-size:17px}
+#sort{grid-column:1/-1}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0 14px}
 #msg,.box{margin:0 0 12px;padding:14px 16px;background:var(--card);border:1px solid var(--br);border-radius:18px}#sum{color:var(--mu);font-size:14px;margin:0 0 10px}
 .box h2{margin:0 0 6px;font-size:17px;font-weight:600}.box p{margin:0}
@@ -65,8 +70,15 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}.two{display:grid;grid-tem
 #login .rem{display:flex;gap:8px;align-items:center}#login .rem input{width:20px;min-height:0;height:20px;accent-color:var(--pr)}
 #login button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:42px}#login .p{background:var(--pr);color:var(--onpr);font-weight:600}#login .t{background:none;color:var(--pr)}
 </style></head><body><main>
-<header><h1><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></svg>أفلامي</h1><div class="row"><button id="th"></button><a class="btn" href="./">رجوع</a></div></header>
-<div id="acts" class="row"><button id="add" class="main" disabled>إضافة فيلم</button><button id="opt" disabled>الإعدادات</button></div>
+<header><h1><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></svg>أفلامي</h1><div class="row"><button id="opt" disabled aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:inherit"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h9M17 18h3"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="18" r="2"/></svg></button><button id="th"></button><a class="btn" href="./">رجوع</a></div></header>
+<button id="add" disabled><svg viewBox="0 0 120 96" width="104" height="84" aria-hidden="true">
+<ellipse cx="62" cy="91" rx="46" ry="4" fill="#0b1322" opacity=".28"/>
+<rect x="16" y="38" width="90" height="50" rx="6" fill="#13203B"/><path d="M16 52h90" stroke="#E2B65A" stroke-width="2"/>
+<g fill="none" stroke="#E2B65A" stroke-width="1.6"><rect x="86" y="61" width="11" height="11"/><rect x="86" y="61" width="11" height="11" transform="rotate(45 91.5 66.500)"/></g>
+<path d="M26 62h34M26 70h24M26 78h30" stroke="#C9D3E8" stroke-width="2.600" stroke-linecap="round" opacity=".75"/>
+<clipPath id="k1"><rect x="16" y="38" width="90" height="13" rx="3"/></clipPath><rect x="16" y="38" width="90" height="13" rx="3" fill="#F4F6FB"/><g clip-path="url(#k1)" fill="#13203B"><path d="M20 38h12l-8 13H12zM44 38h12l-8 13H36zM68 38h12l-8 13H60zM92 38h12l-8 13H84z"/></g>
+<g class="arm"><clipPath id="k2"><rect x="16" y="24" width="90" height="13" rx="3"/></clipPath><rect x="16" y="24" width="90" height="13" rx="3" fill="#E2B65A"/><g clip-path="url(#k2)" fill="#13203B"><path d="M12 24h12l8 13H20zM36 24h12l8 13H44zM60 24h12l8 13H68zM84 24h12l8 13H92z"/></g></g>
+<circle cx="101" cy="37.500" r="3.200" fill="#C9973A"/></svg><span><b>إضافة فيلم</b><small>اكتب اسمه، وقيّمه</small></span><i aria-hidden="true">+</i></button>
 <section id="tools" hidden>
 <input id="q" type="search" placeholder="اسم فيلم، مخرج، ممثل أو تصنيف" aria-label="بحث" autocomplete="off">
 <div class="filters">
@@ -304,7 +316,7 @@ fbReady.then(({fs,uid})=>{
   dbf=fs;col=fs.collection('abokinan/users/'+uid);const D=firebase.firestore.FieldPath.documentId();
   col.where(D,'>=','flm-').where(D,'<','flm.').onSnapshot({includeMetadataChanges:true},sn=>{
     const ch=sn.docChanges().length;raw={};key='';for(const d of sn.docs){if(d.id==='flm-cfg')key=d.data().key||'';else Object.assign(raw,d.data().m)}
-    if(!ready){if(sn.empty&&sn.metadata.fromCache)return;ready=true;clearTimeout(late);say('');$('add').disabled=$('opt').disabled=false;build();draw();if(!key)say('أول شي حط مفتاح OMDb من «الإعدادات»، مرة وحدة بس.')}
+    if(!ready){if(sn.empty&&sn.metadata.fromCache)return;ready=true;clearTimeout(late);say('');$('add').disabled=$('opt').disabled=false;build();draw();if(!key)say('أول شي حط مفتاح OMDb من زر الإعدادات فوق، مرة وحدة بس.')}
     else if(ch)later();
     if(!auto&&!sn.metadata.fromCache){auto=true;if(key&&need().length&&!filling)fillAll()}
   },e=>{clearTimeout(late);say('ما قدرت افتح الأرشيف ('+(e?.code||'?')+').')});
