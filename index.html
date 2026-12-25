@@ -698,7 +698,7 @@ async function boot(){
   if(cloud!=null&&loc&&isDirty()&&!OVR){try{S=merge(S,await open(loc))}catch(e){}}
   S.del=S.del||{};
   render();setTheme(TH);bkCheck();
-  try{shield()}catch(e){}
+  if(location.hash=='#hub')history.replaceState(null,'',location.pathname);else try{shield()}catch(e){} // coming back from أفلامي goes straight to the hub
   if(!DOC)sy('r','غير مرتبط بالسحابة');else if(cloud==null)save();else pull();
   setInterval(()=>{if(!document.hidden)pull()},120000);
   setTimeout(()=>tgSync(false),2500);fxhLoad();setInterval(()=>{if(!document.hidden)tgSync(false)},180000);
