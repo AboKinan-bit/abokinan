@@ -357,6 +357,19 @@ function save(){return Q=Q.then(async()=>{
   await sync();
 }).catch(()=>{})}
 function pull(){if(LOCKED)return Q;return Q=Q.then(()=>sync()).catch(()=>{})}
+/* أفلامي بالنسخة الكاملة: كل الأفلام والتقييمات وصور الأغلفة اللي انضافت باليد (بدون مفاتيح OMDb وTMDB) */
+const flmDocs=async()=>{const D=firebase.firestore.FieldPath.documentId();return(await FCOL.where(D,'>=','flm-').where(D,'<','flm.').get()).docs};
+async function flmPack(){const o={films:{},img:{},igep:false,nah:{}};
+  for(const d of await flmDocs()){const x=d.data();if(d.id=='flm-cfg'){o.igep=!!x.igep;o.nah=x.nah||{}}else Object.assign(o.films,x.m)}
+  for(const [id,f] of Object.entries(o.films))if(f&&f.pi&&!f.del){const k=f.pid||id,sn=await FCOL.doc('flmimg-'+k).get();if(sn.exists)o.img[k]=sn.data().d}
+  return o}
+async function flmRestore(o){const have={},by={};let n=0;for(const d of await flmDocs())if(d.id!='flm-cfg')Object.assign(have,d.data().m);
+  for(const [id,f] of Object.entries(o.films||{})){if(have[id]||!f||f.del||!/^[a-z0-9]+$/.test(id))continue;let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;(by['flm-s'+h%40]??={})[id]=f;n++}
+  for(const [k,d] of Object.entries(o.img||{}))if(/^[a-z0-9]+$/.test(k)&&typeof d=='string'&&!(await FCOL.doc('flmimg-'+k).get()).exists)await FCOL.doc('flmimg-'+k).set({d});
+  for(const [k,m] of Object.entries(by))await FCOL.doc(k).set({m},{merge:true});
+  if(o.igep||Object.keys(o.nah||{}).length)await FCOL.doc('flm-cfg').set({igep:!!o.igep,nah:o.nah||{}},{merge:true});
+  return n}
+let FLMBAD=false;
 async function fullExtra(){st('عم جهّز النسخة الاحتياطية...');
   if(!SELF&&!SLOAD)await selfLoad();if(!BLD&&!BLOAD)await bldLoad();
   if(!ARC&&!ARCL)await arcLoad();
@@ -365,22 +378,24 @@ async function fullExtra(){st('عم جهّز النسخة الاحتياطية..
   if(SCOL&&SELF)for(const k of SKEYS)for(const r of SELF[k]||[])for(const d of r.docs||[]){
     try{if(IMG[d.id]){X._img[d.id]={d:IMG[d.id].split(',')[1],mime:'image/jpeg',n:d.n,rec:r.id};continue}
       const sn=await SCOL.doc('img-'+d.id).get();if(sn.exists){const x=sn.data();X._img[d.id]={d:x.d,mime:x.mime||'image/jpeg',n:x.n,rec:r.id}}}catch(e){}}
+  FLMBAD=false;if(FCOL)try{X._flm=await flmPack()}catch(e){FLMBAD=true}
   return X}
 async function expF(){try{const t=await pack(await fullExtra()),d=window.claude&&await claude.use('downloads');
   const w=new Date(),p=n=>String(n).padStart(2,'0'),fn='masarifi-backup-'+w.getFullYear()+'-'+p(w.getMonth()+1)+'-'+p(w.getDate())+'_'+p(w.getHours())+'-'+p(w.getMinutes())+'.json';
   if(d){await d.save({filename:fn,data:t})}
   else{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));l.download=fn;document.body.appendChild(l);l.click();l.remove()}
-  try{localStorage.setItem(BK,Date.now())}catch(e){}bkCheck();st('تم التنزيل')}catch(e){if(!e||e.code!='declined')st('ما قدرت نزّل النسخة')}}
+  try{localStorage.setItem(BK,Date.now())}catch(e){}bkCheck();st(FLMBAD?'نزلت النسخة، بس بدون الأفلام. تأكد من النت وجرّب مرة تانية':'تم التنزيل')}catch(e){if(!e||e.code!='declined')st('ما قدرت نزّل النسخة')}}
 $('#imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;
   try{d=await parseData(await f.text());if(!d)return}catch(x){st('الملف غير صالح');return}
   if(d._fxh){FXH=Object.assign({},d._fxh,FXH);try{localStorage.setItem(FXHK,JSON.stringify(FXH))}catch(e){}if(SCOL)SCOL.doc('fxh').set({r:FXH,at:Date.now()}).catch(()=>{})}delete d._fxh;
-  const xs=d._self,xb=d._bld,xi=d._img||{},xa=d._arc,xp=d._ph;delete d._ph;delete d._self;delete d._bld;delete d._img;delete d._v;delete d._arc;
+  const xs=d._self,xb=d._bld,xi=d._img||{},xa=d._arc,xp=d._ph,xf=d._flm;delete d._flm;delete d._ph;delete d._self;delete d._bld;delete d._img;delete d._v;delete d._arc;
   impD(d);save();
   let msg='تم استيراد المصاريف';
   try{if(xs||xb){st('عم يستورد الذاتية وصندوق البناء...');const r=await impExtra(xs,xb,xi);msg='تم الاستيراد: المصاريف'+(xs?' والذاتية':'')+(xb?' وصندوق البناء':'')+(r.img?' و'+r.img+' مستند':'')+(r.skip?' (الصور ما انحفظت، تأكد إنك فايت على حسابك)':'')}}
   catch(x){msg='انستوردت المصاريف، بس صار خطأ بالباقي'}
   if(xp)try{if(!PH&&!PHL)await phLoad();if(!PH){PH=Object.assign(phdef(),xp);await phSave();msg+=' وحسابات الصيدلية'}else{const ids=new Set(PH.rows.map(r=>r.id));PH.rows.push(...(xp.rows||[]).filter(r=>!ids.has(r.id)));await phSave()}}catch(x){}
   if(xa)try{if(!ARC&&!ARCL)await arcLoad();if(!ARC){await arcImportData(xa);msg+=' والأرشيف القديم'}}catch(x){}
+  if(xf)try{if(!FCOL)throw 0;const n=await flmRestore(xf);msg+=n?' و'+n+' فيلم':' (الأفلام كلها موجودة)'}catch(x){msg+=' (الأفلام ما انستوردت، تأكد من النت)'}
   render();st(msg)};
 const mixById=(a,b,newer)=>{const m=new Map();(a||[]).forEach(x=>m.set(x.id,x));(b||[]).forEach(x=>{const q=m.get(x.id);m.set(x.id,!q?x:newer(q,x))});return[...m.values()]};
 async function impExtra(xs,xb,xi){const out={img:0,skip:0};
@@ -567,7 +582,7 @@ function settings(){
   <div class="row"><button class="btn${td=='light'?'':' s'}" onclick="setThDef('light')">☀ فاتح${td=='light'?' ✓':''}</button><button class="btn${td=='dark'?'':' s'}" onclick="setThDef('dark')">🌙 داكن${td=='dark'?' ✓':''}</button></div></div>
   <div class="c"><h2>المزامنة</h2>
   <p style="margin-top:0"><small>${DOC?'البيانات محفوظة بحسابك على Firebase وبتظهر على أي جهاز بتفتح منه نفس الرابط وانت مسجّل دخول بنفس الحساب. وإذا انقطع الاتصال، تعديلاتك بتنحفظ على الجهاز وبتنرفع لحالها لما يرجع.':'غير مرتبط بالسحابة. البيانات محفوظة بهذا المتصفح فقط. تأكد إنك مسجّل دخول على claude.ai وافتح الرابط من جديد.'}</small></p>
-  <div class="row"><button class="btn s" onclick="expF()">تنزيل نسخة احتياطية</button><button class="btn s" onclick="$('#imp').click()">استيراد من ملف</button></div><p style="margin-bottom:0"><small class="mu">النسخة فيها كل شي: المصاريف والذاتية مع صور المستندات وصندوق البناء. وإذا الحماية بكلمة سر مفعّلة، الملف بيكون مشفّر فيها.</small></p></div>
+  <div class="row"><button class="btn s" onclick="expF()">تنزيل نسخة احتياطية</button><button class="btn s" onclick="$('#imp').click()">استيراد من ملف</button></div><p style="margin-bottom:0"><small class="mu">النسخة فيها كل شي: المصاريف والذاتية مع صور المستندات وصندوق البناء وحسابات الصيدلية وأفلامي مع صور الأغلفة اللي ضفتها بإيدك. وإذا الحماية بكلمة سر مفعّلة، الملف بيكون مشفّر فيها.</small></p></div>
   ${acUi()}${prot()}${tgUi()}<div class="c"><h2>الصناديق</h2>${S.accounts.map((a,i)=>`<div class="r"><div class="row"><input value="${esc(a.name)}" style="width:150px" maxlength="30" onchange="renAcc(${i},this.value)" aria-label="اسم الصندوق"><small>${a.cur=='USD'?'دولار':'ليرة'}</small><label style="margin:0;display:flex;gap:4px;align-items:center"><input type="radio" name="da" style="width:auto"${a.id==dd?' checked':''} onchange="setDef(${i})">افتراضي</label></div><div class="row"><label style="margin:0">رصيد افتتاحي</label><input type="text" inputmode="decimal" autocomplete="off" value="${a.open||0}" style="width:110px" onchange="S.accounts[${i}].open=+this.value;S.accounts[${i}].u=Date.now();save();render()"><button class="x" onclick="rmAcc(${i})" aria-label="حذف">✕</button></div></div>`).join('')}
   <div class="f" style="margin-top:10px"><div><label>اسم الصندوق</label><input id="an"></div><div><label>العملة</label><select id="acu"><option value="SYP">ليرة سورية</option><option value="USD">دولار</option></select></div><div><label>رصيد افتتاحي</label><input id="ao" type="text" inputmode="decimal" autocomplete="off" value="0"></div></div>
   <p><button class="btn" onclick="addAcc()">إضافة صندوق</button></p></div>
@@ -679,7 +694,7 @@ function rot(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;c
 async function connect(){
   try{
     const r=await window.fbReady,id=r.uid,fs=r.fs;
-    if(fs&&id){DOC=fbWrapDoc(fs.doc('abokinan/users/'+id+'/state'));UID=id;SCOL=fbWrapCol(fs.collection('abokinan/users/'+id));SDOC=SCOL.doc('self')}
+    if(fs&&id){DOC=fbWrapDoc(fs.doc('abokinan/users/'+id+'/state'));UID=id;FCOL=fs.collection('abokinan/users/'+id);SCOL=fbWrapCol(fs.collection('abokinan/users/'+id));SDOC=SCOL.doc('self')}
   }catch(e){}
 }
 async function boot(){
@@ -698,7 +713,7 @@ async function boot(){
   if(cloud!=null&&loc&&isDirty()&&!OVR){try{S=merge(S,await open(loc))}catch(e){}}
   S.del=S.del||{};
   render();setTheme(TH);bkCheck();
-  if(location.hash=='#hub')history.replaceState(null,'',location.pathname);else try{shield()}catch(e){} // coming back from أفلامي goes straight to the hub
+  if((location.hash=='#hub'||location.search=='?hub'))history.replaceState(null,'',location.pathname);else try{shield()}catch(e){} // coming back from أفلامي goes straight to the hub
   if(!DOC)sy('r','غير مرتبط بالسحابة');else if(cloud==null)save();else pull();
   setInterval(()=>{if(!document.hidden)pull()},120000);
   setTimeout(()=>tgSync(false),2500);fxhLoad();setInterval(()=>{if(!document.hidden)tgSync(false)},180000);
@@ -706,7 +721,7 @@ async function boot(){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){pull();tgSync(false)}});
 }
 /* ===== الواجهة الرئيسية + قسم الذاتية ===== */
-let SEC='hub',UID=null,SCOL=null,SDOC=null,SELF=null,SLOAD=0,SERR='',SCAT=null,SREC=null,SEDIT=null,SQ=Promise.resolve(),IMG={},IMGL={},IVW=null;
+let SEC='hub',FCOL=null,UID=null,SCOL=null,SDOC=null,SELF=null,SLOAD=0,SERR='',SCAT=null,SREC=null,SEDIT=null,SQ=Promise.resolve(),IMG={},IMGL={},IVW=null;
 const SLK='masarifi_self';
 const ICO={wallet:'<rect x="2" y="6" width="20" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v.01M18 14.5v.01"/>',id:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14 10h4M14 13.5h3"/>',cloud:'<path d="M7 18a4 4 0 0 1-.5-7.97A6 6 0 0 1 18 9.5 3.5 3.5 0 0 1 17.5 18H7z"/>',gear:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h9M17 18h3"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="18" r="2"/>',users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.7-3.3 3-5 6-5s5.3 1.7 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.2c2.4.2 4 1.8 4.5 4.8"/>',home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',car:'<path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><circle cx="7.5" cy="13" r=".6"/><circle cx="16.5" cy="13" r=".6"/>',note:'<path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 12h8M8 16h6"/>',back:'<path d="M9 6l6 6-6 6"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'};
 ICO.film='<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/>';
