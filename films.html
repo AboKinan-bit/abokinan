@@ -22,6 +22,7 @@ button:hover,.btn:hover{border-color:var(--pr)}button:active{transform:scale(.97
 button:disabled{opacity:.5}:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 a{color:var(--pr)}[hidden]{display:none!important}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 header{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px;padding:12px 14px;border-radius:20px;color:#F4F6FB;box-shadow:inset 0 -3px 0 var(--ac);background:linear-gradient(to left,var(--ink) 30%,color-mix(in srgb,var(--ink) 55%,transparent)),var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cg fill='none' stroke='%23E2B65A' stroke-width='1' opacity='.45'%3E%3Crect x='12' y='12' width='20' height='20'/%3E%3Crect x='12' y='12' width='20' height='20' transform='rotate(45 22 22)'/%3E%3Ccircle cx='22' cy='22' r='4'/%3E%3Cpath d='M0 0l6 6M44 0l-6 6M0 44l6-6M44 44l-6-6'/%3E%3C/g%3E%3C/svg%3E") repeat;background-size:auto,44px}
+@media(max-width:480px){#th span,#opt svg{display:none}header .row{gap:5px;flex-wrap:nowrap}}
 h1{margin:0;font-size:21px;font-weight:700;color:#fff;display:flex;align-items:center;gap:10px}h1 svg{color:var(--ac);flex:none}
 header button,header .btn{min-height:44px;padding:5px 12px;font-size:14px;font-weight:400;border:1px solid #ffffff38;border-radius:20px;background:#1c2b4b;color:#fff}
 #add{width:100%;min-height:104px;margin-bottom:12px;padding:8px 18px;gap:16px;justify-content:flex-start;text-align:start;border:0;border-radius:22px;color:#fff;background:linear-gradient(to left,#1F4E8C 35%,#12776f)}
@@ -70,7 +71,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}.two{display:grid;grid-tem
 #login .rem{display:flex;gap:8px;align-items:center}#login .rem input{width:20px;min-height:0;height:20px;accent-color:var(--pr)}
 #login button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:42px}#login .p{background:var(--pr);color:var(--onpr);font-weight:600}#login .t{background:none;color:var(--pr)}
 </style></head><body><main>
-<header><h1><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></svg>أفلامي</h1><div class="row"><button id="opt" disabled aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:inherit"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h9M17 18h3"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="18" r="2"/></svg></button><button id="th"></button><a class="btn" href="./">رجوع</a></div></header>
+<header><h1><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></svg>أفلامي</h1><div class="row"><button id="opt" disabled><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:inherit"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h9M17 18h3"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="18" r="2"/></svg>الإعدادات</button><button id="th"></button><a class="btn" href="./">رجوع</a></div></header>
 <button id="add" disabled><svg viewBox="0 0 120 96" width="104" height="84" aria-hidden="true">
 <ellipse cx="62" cy="91" rx="46" ry="4" fill="#0b1322" opacity=".28"/>
 <rect x="16" y="38" width="90" height="50" rx="6" fill="#13203B"/><path d="M16 52h90" stroke="#E2B65A" stroke-width="2"/>
@@ -110,8 +111,10 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}.two{display:grid;grid-tem
 <dialog id="set" aria-labelledby="sh"><h2 id="sh">الإعدادات</h2>
 <label for="key">مفتاح OMDb (بيجيب المعلومات والأغلفة)</label><div class="row" style="flex-wrap:nowrap"><input id="key" class="ltr" autocomplete="off" spellcheck="false"><button id="keyb" class="main" style="flex:none">حفظ</button></div>
 <p id="keym" role="status" style="margin:8px 0">ما عندك مفتاح؟ <a href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noopener">اطلب واحد مجاني</a>، وبعدها اضغط رابط التفعيل اللي بيوصلك عالإيميل.</p>
+<label for="tk">مفتاح TMDB (أسرع، بدون حد يومي، وبيعرف الأسماء بالعربي)</label><div class="row" style="flex-wrap:nowrap"><input id="tk" class="ltr" autocomplete="off" spellcheck="false"><button id="tkb" class="main" style="flex:none">حفظ</button></div>
+<p id="tkm" role="status" style="margin:8px 0">بتلاقيه بعد ما تعمل حساب، من <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">صفحة API بإعدادات TMDB</a>.</p>
 <label>تقييماتك القديمة من IMDb</label><ol style="margin:4px 0 12px;padding-inline-start:22px"><li>من <a href="https://www.imdb.com/list/ratings" target="_blank" rel="noopener">صفحة تقييماتك</a> اضغط Export.</li><li>نزّل الملف من <a href="https://www.imdb.com/exports/" target="_blank" rel="noopener">صفحة التصدير</a>.</li><li>اختاره من هون.</li></ol>
-<div class="row"><button id="imp">استيراد ملف IMDb</button><button id="exp">نسخة احتياطية</button><button id="wipe" class="bad">تفضية الأرشيف</button><button id="sclose">إغلاق</button></div><div id="wbox" class="row" hidden><p id="wt" role="status" style="flex:1 1 100%;margin:12px 0 0"></p><button id="wyes" class="bad">احذف الكل</button><button id="wno">تراجع</button></div><input type="file" id="file" accept=".csv,text/csv" hidden></dialog>
+<div class="row"><button id="imp">استيراد ملف IMDb</button><button id="exp">نسخة احتياطية</button><button id="wipe" class="bad">تفضية الأرشيف</button><button id="sclose">إغلاق</button></div><div id="wbox" class="row" hidden><p id="wt" role="status" style="flex:1 1 100%;margin:12px 0 0"></p><button id="wyes" class="bad">احذف الكل</button><button id="wno">تراجع</button></div><p style="font-size:13px;color:var(--mu);margin:14px 0 0" dir="ltr">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><input type="file" id="file" accept=".csv,text/csv" hidden></dialog>
 </main>
 <div id="login" hidden><form id="lgF" autocomplete="on">
  <h2>أفلامي</h2><p style="margin:0;color:var(--mu);font-size:14px">سجّل دخول بنفس حساب أبو كنان.</p>
@@ -123,7 +126,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}.two{display:grid;grid-tem
 </form></div>
 <script>
 // same theme and font as the main app on this device
-{const R=document.documentElement,b=document.getElementById('th'),K='masarifi_theme_default',set=t=>{R.dataset.theme=t;b.textContent=t==='dark'?'☀ فاتح':'🌙 داكن'};
+{const R=document.documentElement,b=document.getElementById('th'),K='masarifi_theme_default',set=t=>{R.dataset.theme=t;b.innerHTML=t==='dark'?'☀ <span>فاتح</span>':'🌙 <span>داكن</span>'};
 let t='light';try{t=localStorage.getItem(K)||'light';const f=localStorage.getItem('masarifi_font');if(f&&/^[\w ]+$/.test(f))R.style.setProperty('--ff','"'+f+'"')}catch(e){}
 set(t);b.onclick=()=>set(R.dataset.theme==='dark'?'light':'dark')}
 </script>
@@ -168,11 +171,11 @@ const split=s=>String(s??'').split(/[,،]/).map(x=>x.trim()).filter(x=>x&&x!=='N
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const series=f=>/series|episode/i.test(f.k||''),na=v=>v&&v!=='N/A'?v:'';
 const poster=u=>/^https:\/\//.test(u||'')?u:'';
-const pics={},art=f=>{if(!f.pi)return f.p;const k=f.id+'@'+f.pi;if(!(k in pics)){pics[k]='';col.doc('flmimg-'+f.id).get().then(d=>{const v=d.exists&&d.data().d;if(/^data:image\/jpeg;base64,[\w+/=]+$/.test(v||'')){pics[k]=v;later();if(cur===f.id&&$('dlg').open)mode()}}).catch(()=>{delete pics[k]})}return pics[k]||f.p};
+const pics={},art=f=>{if(!f.pi)return f.p;const im=f.pid||f.id,k=im+'@'+f.pi;if(!(k in pics)){pics[k]='';col.doc('flmimg-'+im).get().then(d=>{const v=d.exists&&d.data().d;if(/^data:image\/jpeg;base64,[\w+/=]+$/.test(v||'')){pics[k]=v;later();if(cur===f.id&&$('dlg').open)mode()}}).catch(()=>{delete pics[k]})}return pics[k]||f.p};
 const cover=(u,t,b='')=>`<span class="cov"><em>${esc(t)}</em>${poster(u)||/^data:image\/jpeg/.test(u||'')?`<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}${b}</span>`;
 const say=t=>{$('msg').textContent=t||'';$('msg').hidden=!t};
 const FS=['q','genre','kind','list','min','sort'];
-let col=null,ready=false,raw={},key='',films=[],shown=60,cur=null,pick=null,rate=0,filling=false,stop=false,seq=0,gen=0,dbf=null,auto=false;
+let col=null,ready=false,raw={},key='',tkey='',films=[],shown=60,cur=null,pick=null,rate=0,filling=false,stop=false,seq=0,gen=0,dbf=null,auto=false;
 
 const build=()=>{
   films=Object.entries(raw).filter(([,f])=>f&&!f.del&&f.t).map(([id,f])=>{const x={...f,id,d:arr(f.d),c:arr(f.c),g:arr(f.g)};
@@ -180,7 +183,8 @@ const build=()=>{
   const v=$('genre').value,gs=[...new Set(films.flatMap(f=>f.g))].sort();
   $('genre').innerHTML='<option value="">كل التصنيفات</option>'+gs.map(g=>`<option value="${esc(g)}">${esc(AR[g]||g)}</option>`).join('');$('genre').value=gs.includes(v)?v:''};
 const gname=(f,pick)=>{const g=pick&&f.g.includes(pick)?pick:f.g[0];return g?AR[g]||g:'بدون تصنيف'};
-const need=()=>films.filter(f=>/^tt/.test(f.id)&&(f.x||0)<2&&(!(f.p||f.pi)||!f.c.length||!f.ds));
+const lacks=f=>!(f.p||f.pi)||!f.c?.length||!f.ds;
+const need=()=>films.filter(f=>/^tt/.test(f.id)&&lacks(f)&&((tkey&&!f.xt)||(key&&(f.x||0)<2)));
 const draw=()=>{
   if(!ready)return;const any=films.length>0;$('empty').hidden=any;$('tools').hidden=$('sum').hidden=$('grid').hidden=!any;
   const v=Object.fromEntries(FS.map(i=>[i,$(i).value])),ts=norm(v.q).split(' ').filter(Boolean);
@@ -194,7 +198,7 @@ const draw=()=>{
   $('grid').innerHTML=r.slice(0,shown).map(f=>{const k=gname(f,v.genre),head=v.sort==='g'&&k!==last?`<h2>${esc(k)} <small>${cnt[k]}</small></h2>`:'';last=k;const hit=ts.length?f.c.filter(c=>ts.some(t=>norm(c).includes(t))):[];
     return head+`<button class="film" data-id="${esc(f.id)}">${cover(art(f),f.t,`<b class="${f.r?'':'no'}">${f.r?esc(f.r):'بدي شوفه'}</b>`)}<strong><bdi>${esc(f.t)}</bdi></strong><small>${[f.y,f.d[0]].filter(Boolean).map(s=>`<bdi>${esc(s)}</bdi>`).join(' · ')}</small>${hit.length?`<small>تمثيل <bdi>${esc(hit.join(', '))}</bdi></small>`:''}</button>`}).join('');
   $('more').hidden=r.length<=shown;
-  const n=need().length;if(!filling){$('fill').hidden=!n||!key;$('fillt').textContent=`في ${n} عمل ناقصهم غلاف أو ممثلين أو وصف.`}};
+  const n=need().length;if(!filling){$('fill').hidden=!n;$('fillt').textContent=`في ${n} عمل ناقصهم غلاف أو ممثلين أو وصف.`}};
 let raf=0;const later=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{build();draw()})};
 
 // merge keeps the other films in the same document; offline writes wait on the device and sync later
@@ -202,37 +206,58 @@ const store=ch=>{const by={};for(const [id,f] of Object.entries(ch))(by[shard(id
   for(const [s,m] of Object.entries(by))col.doc(s).set({m},{merge:true}).catch(e=>say('ما انحفظ آخر تعديل ('+(e?.code||'?')+'). تأكد من الاتصال وجرّب مرة تانية.'))};
 
 const omdb=async(p,k=key)=>{let r;try{r=await(await fetch('https://www.omdbapi.com/?'+new URLSearchParams({apikey:k,...p}))).json()}catch(e){throw Error('ما قدرت أوصل لـ OMDb. تأكد من النت والـ VPN.')}
-  if(r.Response==='False'){if(/limit/i.test(r.Error))throw Error('خلص حد اليوم من OMDb (1000 طلب). الباقي بيكمّل لحاله لما تفتح الصفحة بكرا.');if(/key/i.test(r.Error))throw Error('مفتاح OMDb مو شغال. تأكد إنك ضغطت رابط التفعيل بالإيميل.');return null}return r};
+  if(r.Response==='False'){if(/limit/i.test(r.Error))throw Error('خلص حد اليوم من OMDb (1000 طلب). حط مفتاح TMDB بالإعدادات لتكمّل هلق، أو افتح الصفحة بكرا.');if(/key/i.test(r.Error))throw Error('مفتاح OMDb مو شغال. تأكد إنك ضغطت رابط التفعيل بالإيميل.');return null}return r};
 const conv=r=>({t:r.Title,y:parseInt(r.Year)||0,k:r.Type==='series'?'TV Series':r.Type==='episode'?'TV Episode':'Movie',g:split(r.Genre),d:split(r.Director).length?split(r.Director):split(r.Writer).slice(0,2),c:split(r.Actors),i:+na(r.imdbRating)||0,m:parseInt(r.Runtime)||0,ds:na(r.Plot),p:poster(r.Poster)});
 
+const TG={'Science Fiction':'Sci-Fi','Action & Adventure':['Action','Adventure'],'Sci-Fi & Fantasy':['Sci-Fi','Fantasy'],'War & Politics':'War',Kids:'Family',Reality:'Reality-TV',Talk:'Talk-Show'};
+const tmdb=async(path,p={},k=tkey)=>{const v4=k.startsWith('ey');
+  for(let n=0;;n++){let r;try{r=await fetch('https://api.themoviedb.org/3/'+path+'?'+new URLSearchParams(v4?p:{api_key:k,...p}),v4?{headers:{Authorization:'Bearer '+k}}:{})}catch(e){throw Error('ما قدرت أوصل لـ TMDB. تأكد من النت والـ VPN.')}
+    if(r.status===429&&n<6){await new Promise(z=>setTimeout(z,1000*(n+1)));continue}
+    if(r.status===401)throw Error('مفتاح TMDB مو شغال. تأكد إنك نسخته كامل.');if(r.status===404)return null;if(!r.ok)throw Error('TMDB ما عم يرد ('+r.status+'). جرّب بعد شوي.');return r.json()}};
+const isAr=t=>/[\u0600-\u06ff]/.test(t||''),tposter=p=>p?'https://image.tmdb.org/t/p/w342'+p:'';
+const tdetail=async(type,id,ar)=>{const [e,a]=await Promise.all([tmdb(type+'/'+id,{language:'en-US',append_to_response:'credits,external_ids'}),ar||tmdb(type+'/'+id,{language:'ar'})]);if(!e)return null;
+  const at=a?.title||a?.name,crew=(e.credits?.crew||[]).filter(x=>x.job==='Director').map(x=>x.name);
+  return{imdb:e.external_ids?.imdb_id||'',t:e.title||e.name,ta:isAr(at)?at:'',y:parseInt(e.release_date||e.first_air_date)||0,k:type==='tv'?'TV Series':'Movie',g:[...new Set((e.genres||[]).flatMap(x=>TG[x.name]||x.name))],
+    d:(type==='tv'?(e.created_by||[]).map(x=>x.name):crew).slice(0,3),c:(e.credits?.cast||[]).slice(0,8).map(x=>x.name),m:e.runtime||0,ds:a?.overview||e.overview||'',p:tposter(e.poster_path)}};
+const tfind=async id=>{const j=await tmdb('find/'+id,{external_source:'imdb_id',language:'ar'});if(!j)return null;
+  if(j.movie_results?.[0])return tdetail('movie',j.movie_results[0].id,j.movie_results[0]);if(j.tv_results?.[0])return tdetail('tv',j.tv_results[0].id,j.tv_results[0]);
+  const ep=j.tv_episode_results?.[0];if(ep){const d=await tdetail('tv',ep.show_id);return d&&{...d,ta:'',ds:ep.overview||'',k:'TV Episode'}}return null};
 const fillAll=async()=>{
   if(filling){stop=true;return}filling=true;stop=false;$('fill').hidden=false;$('fillb').textContent='إيقاف';
-  const todo=need().sort((a,b)=>!!(a.p||a.pi)-!!(b.p||b.pi)||(b.dt||'').localeCompare(a.dt||''));let i=0,done=0,err='',ch={};const g=gen;
+  const todo=need().sort((a,b)=>!!(a.p||a.pi)-!!(b.p||b.pi)||(b.dt||'').localeCompare(a.dt||''));let i=0,done=0,err='',ch={},out=false;const g=gen;
   const flush=()=>{if(Object.keys(ch).length&&g===gen)store(ch);ch={}};
-  const work=async()=>{while(i<todo.length&&!stop&&!err){const f=todo[i++];try{const r=await omdb({i:f.id});
-      const c=r?conv(r):{},n={x:2};if(c.ds&&!f.ds)n.ds=c.ds;if(c.p&&!f.p)n.p=c.p;if(c.c?.length&&!f.c.length)n.c=c.c;if(c.d?.length&&!f.d.length)n.d=c.d;if(c.g?.length&&!f.g.length)n.g=c.g;ch[f.id]=n;
+  const work=async()=>{while(i<todo.length&&!stop&&!err){const f=todo[i++];try{
+      const n={},add=c=>{if(!c)return;if(c.p&&!f.p&&!f.pi)n.p=c.p;for(const k of ['c','d','g'])if(c[k]?.length&&!f[k].length&&!n[k])n[k]=c[k];for(const k of ['ds','ta'])if(c[k]&&!f[k]&&!n[k])n[k]=c[k]};
+      if(tkey&&!f.xt){add(await tfind(f.id));n.xt=1}
+      if(key&&(f.x||0)<2&&!out&&lacks({...f,...n})){try{const r=await omdb({i:f.id});add(r&&conv(r));n.x=2}catch(e){if(!tkey)throw e;out=true}}
+      if(Object.keys(n).length)ch[f.id]=n;
       done++;$('fillt').textContent=`عم يكمّل معلومات الأفلام: ${done} من ${todo.length}`;if(Object.keys(ch).length>=40)flush()}catch(e){err=e.message}}};
-  await Promise.all([work(),work(),work(),work()]);flush();filling=false;$('fillb').textContent='كمّل المعلومات';later();if(err)say(err)};
+  await Promise.all(Array.from({length:tkey?8:4},work));flush();filling=false;$('fillb').textContent='كمّل المعلومات';later();if(err)say(err)};
 
 const parse=t=>{const R=[];let r=[],c='',q=false;t=t.replace(/^\uFEFF/,'');for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=h}else if(h==='"')q=true;else if(h===','){r.push(c);c=''}else if(h==='\n'){r.push(c.replace(/\r$/,''));R.push(r);r=[];c=''}else c+=h}if(c||r.length){r.push(c.replace(/\r$/,''));R.push(r)}return R};
+// typed by hand (no IMDb number) but the same work: same title, year within one
+const twin=(t,y,skip)=>films.find(f=>f.id!==skip&&norm(f.t)===norm(t)&&(!f.y||!y||Math.abs(f.y-y)<2));
 const importCSV=text=>{
   const R=parse(text),H=(R.shift()||[]).map(h=>h.trim().toLowerCase()),ix=n=>H.indexOf(n.toLowerCase());$('set').close();
   if(ix('Const')<0||ix('Title')<0)return say('هالملف مو تصدير IMDb. لازم يكون ملف CSV من زر Export.');
-  const ch={};let add=0,upd=0,gone=0;
+  const ch={};let add=0,upd=0,gone=0,had=0,joined=0;
   for(const row of R){const g=n=>ix(n)<0?'':(row[ix(n)]||'').trim(),id=g('Const');if(!/^(tt\d+|m[a-z0-9]+)$/.test(id)||!g('Title'))continue;
     const o=raw[id];if(o?.del){gone++;continue}
     const n={t:g('Title')},r=+g('Your Rating')||0,put=(k,v)=>{if(v&&(!Array.isArray(v)||v.length))n[k]=v};
     if(g('Original Title')!==n.t)put('ot',g('Original Title'));put('y',+g('Year'));put('i',+g('IMDb Rating'));put('m',+g('Runtime (mins)'));put('k',g('Title Type'));
-    put('g',split(g('Genres')));put('d',split(g('Directors')));put('dt',g('Date Rated'));put('c',split(g('Cast')));put('ta',g('Arabic Title'));put('n',g('Notes'));put('p',poster(g('Poster')));put('ds',g('Plot'));put('pi',+g('Own Cover'));
-    if(r&&r!==o?.ir){n.r=r;n.ir=r}
-    if(o){for(const k of ['t','ot','y','k','c','ta','n','d','g','p','ds','pi'])if(o[k]?.length||o[k]>0)delete n[k];if(o.dt&&!n.r)delete n.dt}
+    put('g',split(g('Genres')));put('d',split(g('Directors')));put('dt',g('Date Rated'));put('c',split(g('Cast')));put('ta',g('Arabic Title'));put('n',g('Notes'));put('p',poster(g('Poster')));put('ds',g('Plot'));{const [a,b]=g('Own Cover').split('|');put('pi',+a);if(/^\w+$/.test(b||''))put('pid',b)}
+    if(r&&r!==o?.ir){n.ir=r;if(!(o?.r&&!o.ir))n.r=r} // a rating given here before any import stays
+    if(o)had++;
+    if(o){for(const k of ['t','ot','y','k','c','ta','n','d','g','p','ds','pi','pid'])if(o[k]?.length||o[k]>0)delete n[k];if(o.dt&&!n.r)delete n.dt}
+    const w=!o&&id.startsWith('tt')?films.find(f=>f.id[0]==='m'&&!ch[f.id]&&norm(f.t)===norm(n.t)&&(!f.y||!n.y||Math.abs(f.y-n.y)<2)):null;
+    if(w){for(const k of ['ta','n','ds','p','at'])if(w[k])n[k]=w[k];if(w.r){n.r=w.r;if(w.dt)n.dt=w.dt}if(w.pi){n.pi=w.pi;n.pid=w.pid||w.id}ch[w.id]={del:true};ch[id]=n;joined++;continue}
     for(const k in n)if(o&&JSON.stringify(o[k])===JSON.stringify(n[k]))delete n[k];
     if(Object.keys(n).length){ch[id]=n;o?upd++:add++}}
-  if(!add&&!upd)return say('الأرشيف محدّث، ما في شي جديد بالملف.');
+  if(!Object.keys(ch).length)return say(`ما في شي جديد: ${had} فيلم بالملف كلهم موجودين عندك من قبل.`);
   store(ch);for(const id in ch)raw[id]={...raw[id],...ch[id]};build();draw();
-  say(`تم: ${add} جديد و${upd} محدّث`+(gone?`، و${gone} كنت حاذفهم فما رجعوا`:'')+'.');if(key&&need().length&&!filling)fillAll()};
+  say(`تم. انضاف ${add} جديد، و${had+joined} كانوا موجودين من قبل فما تكرروا`+(upd?` (منهم ${upd} تحدّثت معلوماتهم)`:'')+(gone?`، و${gone} كنت حاذفهم فما رجعوا`:'')+'.');if(need().length&&!filling)fillAll()};
 const backup=()=>{const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"',H=['Const','Your Rating','Date Rated','Title','Original Title','Title Type','IMDb Rating','Runtime (mins)','Year','Genres','Directors','Cast','Arabic Title','Notes','Poster','Plot','Own Cover'];
-  const L=films.map(f=>[f.id,f.r||'',f.dt,f.t,f.ot||f.t,f.k,f.i,f.m,f.y,f.g.join(', '),f.d.join(', '),f.c.join(', '),f.ta,f.n,f.p,f.ds,f.pi||''].map(c).join(','));
+  const L=films.map(f=>[f.id,f.r||'',f.dt,f.t,f.ot||f.t,f.k,f.i,f.m,f.y,f.g.join(', '),f.d.join(', '),f.c.join(', '),f.ta,f.n,f.p,f.ds,f.pi?f.pi+(f.pid?'|'+f.pid:''):''].map(c).join(','));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+[H.join(','),...L].join('\r\n')],{type:'text/csv'}));a.download='aflami-'+today()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 
 const stars=()=>{$('stars').innerHTML=Array.from({length:10},(_,i)=>`<button data-r="${i+1}" aria-pressed="${rate===i+1}">${i+1}</button>`).join('')};
@@ -243,14 +268,18 @@ const mode=()=>{const f=cur?films.find(x=>x.id===cur):pick,man=$('man').open&&!f
   if(f){const N=L=>L.map(n=>`<button class="n" data-n="${esc(n)}"><bdi>${esc(n)}</bdi></button>`).join('');
     $('card').innerHTML=`<div>${cover(art(f),f.t)}${cur?`<button id="chg" style="width:100%;margin-top:8px;padding:6px">${f.p||f.pi?'غيّر الغلاف':'ضيف غلاف'}</button>`:''}</div>`+`<div><h3><bdi>${esc(f.t)}</bdi></h3><p>${[f.ta,f.y,f.i?'IMDb '+f.i:''].filter(Boolean).map(s=>`<bdi>${esc(s)}</bdi>`).join(' · ')}</p><p>${esc(arr(f.g).map(g=>AR[g]||g).join('، '))}</p>${arr(f.d).length?`<p>${series(f)?'صنّاع العمل':'إخراج'}<br>${N(arr(f.d))}</p>`:''}${arr(f.c).length?`<p>تمثيل<br>${N(arr(f.c))}</p>`:''}</div>${f.ds?`<p class="plot" dir="auto">${esc(f.ds)}</p>`:''}`}};
 const form=f=>{for(const k of ['t','ta','y','dt','n','ds'])$('f_'+k).value=f?.[k]||'';for(const k of ['d','c','g'])$('f_'+k).value=arr(f?.[k]).join(', ')};
-const openF=id=>{const f=id?films.find(x=>x.id===id):null;if(id&&!f)return;seq++;cur=id||null;pick=null;rate=f?.r||0;stars();form(f);$('dh').textContent=f?'تفاصيل العمل':'إضافة فيلم';$('dmsg').textContent='';$('cands').textContent='';$('cands').className='';$('fq').value='';$('find').hidden=!!f;$('del').hidden=!f;$('man').open=false;$('cbox').hidden=true;mode();if(!$('dlg').open)$('dlg').showModal();if(!f)$('fq').focus()};
+const openF=id=>{const f=id?films.find(x=>x.id===id):null;if(id&&!f)return;seq++;dupOk=false;cur=id||null;pick=null;rate=f?.r||0;stars();form(f);$('dh').textContent=f?'تفاصيل العمل':'إضافة فيلم';$('dmsg').textContent='';$('cands').textContent='';$('cands').className='';$('fq').value='';$('find').hidden=!!f;$('del').hidden=!f;$('man').open=false;$('cbox').hidden=true;mode();if(!$('dlg').open)$('dlg').showModal();if(!f)$('fq').focus()};
 const manual=t=>{$('dmsg').innerHTML=esc(t)+' <button id="bym" class="n">عبّي المعلومات بإيدك</button>';$('bym').onclick=()=>{$('dmsg').textContent='';$('man').hidden=false;$('man').open=true;$('f_t').value=$('fq').value;mode()}};
-let arTitle='',list=[];
-const reset=()=>{pick=null;rate=0;stars();$('cands').textContent='';$('cands').className='';$('man').open=false;mode()};
+let arTitle='',list=[],dupOk=false;
+const reset=()=>{dupOk=false;pick=null;rate=0;stars();$('cands').textContent='';$('cands').className='';$('man').open=false;mode()};
 const search=async(q,ar)=>{
   if(!q)return;const me=++seq,live=()=>me===seq&&$('dlg').open;reset();arTitle=ar||'';$('dmsg').textContent='عم يدوّر…';$('fgo').disabled=true;
   try{const id=q.match(/tt\d{6,}/)?.[0];
     if(id)await choose(id);
+    else if(tkey){const y=q.match(/^(.+?)\s*\(?((?:19|20)\d\d)\)?$/),ask=async t=>((await tmdb('search/multi',{query:t,language:'en-US',include_adult:'false'}))?.results||[]).filter(x=>x.media_type==='movie'||x.media_type==='tv');
+      const yr=x=>(x.release_date||x.first_air_date||'').slice(0,4);let L=y?(await ask(y[1])).filter(x=>yr(x)===y[2]):[];if(!L.length)L=await ask(q);if(!live())return;L=L.slice(0,12);
+      if(!L.length)manual('ما لقيته. تأكد من كتابة الاسم، أو');else if(L.length===1)await choose(L[0].media_type+':'+L[0].id);
+      else{$('dmsg').textContent='اختار الصح:';$('cands').innerHTML=L.map(x=>`<button class="film" data-i="${esc(x.media_type+':'+x.id)}">${cover(tposter(x.poster_path),x.title||x.name)}<strong><bdi>${esc(x.title||x.name)}</bdi></strong><small>${esc(yr(x))}${x.media_type==='tv'?' · مسلسل':''}</small></button>`).join('')}}
     else if(/[\u0600-\u06ff]/.test(q)){ // OMDb knows only Latin titles, so Arabic Wikipedia gives the original one
       let P=[];try{const j=await(await fetch('https://ar.wikipedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrsearch:q+' فيلم',gsrlimit:10,prop:'langlinks',lllang:'en',lllimit:50}))).json();P=Object.values(j.query?.pages||{}).filter(p=>p.langlinks?.[0]?.['*']).sort((a,b)=>a.index-b.index).slice(0,6)}catch(e){}
       if(!live())return;const bare=s=>s.replace(/\s*\(.*?\)\s*$/,'');
@@ -266,13 +295,19 @@ const search=async(q,ar)=>{
       else{$('dmsg').textContent='اختار الصح:';$('cands').innerHTML=L.map(x=>`<button class="film" data-i="${esc(x.imdbID)}">${cover(x.Poster,x.Title)}<strong><bdi>${esc(x.Title)}</bdi></strong><small>${esc(x.Year)}${x.Type==='series'?' · مسلسل':''}</small></button>`).join('')}}
   }catch(e){if(live())manual(e.message+' أو')}finally{if(me===seq)$('fgo').disabled=false}};
 const choose=async id=>{const me=++seq;
-  if(raw[id]&&!raw[id].del){openF(id);$('dmsg').textContent='هالعمل موجود بأرشيفك من قبل.';$('fgo').disabled=false;return}
+  const have=i=>{if(!raw[i]||raw[i].del)return false;openF(i);$('dmsg').textContent='هالعمل موجود بأرشيفك من قبل.';$('fgo').disabled=false;return true};if(have(id))return;
   $('dmsg').textContent='عم يجيب المعلومات…';
-  try{const r=await omdb({i:id});if(me!==seq)return;if(!r){manual('ما لقيت معلوماته.');return}
-    pick={...conv(r),id};if(arTitle)pick.ta=arTitle;form(pick);$('cands').textContent='';$('dmsg').textContent='';mode()}
+  try{let r=null;
+    if(tkey){const [ty,n]=id.split(':');const d=n?await tdetail(ty,n):await tfind(id);if(me!==seq)return;
+      if(d){const {imdb,...f}=d,rid=/^tt\d+$/.test(id)?id:/^tt\d+$/.test(imdb)?imdb:'mt'+ty[0]+n;if(have(rid))return;r={...f,id:rid,xt:1};
+        if(key&&rid.startsWith('tt')){const o=await omdb({i:rid}).catch(()=>null);if(me!==seq)return;if(o){const c=conv(o);if(c.i)r.i=c.i;for(const k of ['p','ds','c','d','g'])if(!r[k]?.length)r[k]=c[k];r.x=2}}}}
+    if(!r&&key&&id.startsWith('tt')){const o=await omdb({i:id});if(me!==seq)return;if(o)r={...conv(o),id}}
+    if(!r){manual('ما لقيت معلوماته.');return}
+    pick=r;if(arTitle)pick.ta=arTitle;form(pick);$('cands').textContent='';$('dmsg').textContent='';mode()}
   catch(e){if(me===seq)$('dmsg').textContent=e.message}finally{$('fgo').disabled=false}};
 const save=()=>{
   const t=$('f_t').value.trim();if(!t){$('dmsg').textContent='اكتب اسم الفيلم أول.';$('man').open=true;$('f_t').focus();return}
+  if(!cur&&!dupOk){const w=twin(t,+$('f_y').value);if(w){dupOk=true;$('dmsg').innerHTML=`في عندك «<bdi>${esc(w.t)}</bdi>» ${w.y?'('+esc(w.y)+') ':''}من قبل${w.r?' بتقييم '+esc(w.r):''}. إذا هاد فيلم تاني، اضغط حفظ مرة تانية. <button id="seeit" class="n">افتح الموجود</button>`;$('seeit').onclick=()=>openF(w.id);mode();$('dmsg').scrollIntoView({block:'nearest'});return}}
   const o=cur?raw[cur]:null,id=cur||pick?.id||'m'+Date.now().toString(36);
   const f={...(pick||{}),t,ta:$('f_ta').value.trim(),y:+$('f_y').value||0,n:$('f_n').value.trim(),ds:$('f_ds').value.trim(),d:split($('f_d').value),c:split($('f_c').value),g:split($('f_g').value),r:rate,del:false};delete f.id;
   f.dt=rate?(rate!==o?.r&&$('f_dt').value===(o?.dt||'')?today():$('f_dt').value||today()):$('f_dt').value;
@@ -284,7 +319,7 @@ const ownCover=async file=>{const id=cur;if(!id||!file)return;$('cm').textConten
   try{const u=URL.createObjectURL(file),im=new Image;im.src=u;try{await im.decode()}finally{URL.revokeObjectURL(u)}
     const z=Math.min(1,500/im.naturalWidth,750/im.naturalHeight),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*z));c.height=Math.max(1,Math.round(im.naturalHeight*z));
     const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.82),pi=Date.now();
-    pics[id+'@'+pi]=d;col.doc('flmimg-'+id).set({d}).catch(e=>say('ما انحفظت الصورة ('+(e?.code||'?')+'). جرّب مرة تانية.'));setCover(id,{pi})}
+    pics[id+'@'+pi]=d;col.doc('flmimg-'+id).set({d}).catch(e=>say('ما انحفظت الصورة ('+(e?.code||'?')+'). جرّب مرة تانية.'));setCover(id,{pi,pid:''})}
   catch(e){$('cm').textContent='ما قدرت افتح هالملف كصورة. جرّب صورة JPG أو PNG.'}};
 const setCover=(id,n)=>{store({[id]:n});raw[id]={...raw[id],...n};build();draw();if(cur===id){$('cbox').hidden=true;mode();$('dmsg').textContent='انحفظ الغلاف.'}};
 const linkCover=async()=>{const u=$('curl').value.trim(),id=cur;if(!poster(u)){$('cm').textContent='الرابط لازم يبلّش بـ https://';return}
@@ -293,11 +328,13 @@ const wipe=()=>{if(!films.length){$('wt').textContent='الأرشيف فاضي �
   else{backup();$('wyes').hidden=false;$('wt').textContent=`عم تنزل نسخة احتياطية على جهازك. تأكد إنها وصلت، وبعدها اضغط حذف. رح ينحذف ${films.length} عمل مع تقييماتهم وملاحظاتهم.`}$('wbox').hidden=false};
 const wipeYes=()=>{gen++;stop=true;const b=dbf.batch();for(let i=0;i<40;i++)b.delete(col.doc('flm-s'+i));$('set').close();
   b.commit().then(()=>say('تفضّى الأرشيف. إذا غيّرت رأيك، استورد النسخة الاحتياطية من «الإعدادات».'),e=>say('ما تفضّى الأرشيف ('+(e?.code||'?')+'). ما انحذف شي.'))};
-const settings=()=>{$('wbox').hidden=true;$('key').value=key;if(!$('set').open)$('set').showModal()};
+const settings=()=>{$('wbox').hidden=true;$('key').value=key;$('tk').value=tkey;if(!$('set').open)$('set').showModal()};
 
-$('add').onclick=()=>{if(key)openF();else settings()};$('opt').onclick=settings;$('sclose').onclick=()=>$('set').close();$('close').onclick=()=>$('dlg').close();
+$('add').onclick=()=>{if(key||tkey)openF();else settings()};$('opt').onclick=settings;$('sclose').onclick=()=>$('set').close();$('close').onclick=()=>$('dlg').close();
 $('keyb').onclick=async()=>{const k=$('key').value.trim();if(!k)return;$('keyb').disabled=true;$('keym').textContent='عم يجرّب المفتاح…';
-  try{await omdb({i:'tt0111161'},k);key=k;col.doc('flm-cfg').set({key:k}).catch(()=>{$('keym').textContent='المفتاح شغال بس ما انحفظ. جرّب مرة تانية.'});$('keym').textContent='المفتاح شغال وانحفظ. فيك تضيف أفلام هلق.';draw()}catch(e){$('keym').textContent=e.message}$('keyb').disabled=false};
+  try{await omdb({i:'tt0111161'},k);key=k;col.doc('flm-cfg').set({key:k},{merge:true}).catch(()=>{$('keym').textContent='المفتاح شغال بس ما انحفظ. جرّب مرة تانية.'});$('keym').textContent='المفتاح شغال وانحفظ. فيك تضيف أفلام هلق.';draw()}catch(e){$('keym').textContent=e.message}$('keyb').disabled=false};
+$('tkb').onclick=async()=>{const k=$('tk').value.trim();if(!k)return;$('tkb').disabled=true;$('tkm').textContent='عم يجرّب المفتاح…';
+  try{await tmdb('movie/278',{},k);tkey=k;col.doc('flm-cfg').set({tmdb:k},{merge:true}).catch(()=>{$('tkm').textContent='المفتاح شغال بس ما انحفظ. جرّب مرة تانية.'});const n=need().length;$('tkm').textContent='المفتاح شغال وانحفظ.'+(n?` بلّش يكمّل ${n} عمل، سكّر الإعدادات وتابع.`:'');draw();if(n&&!filling)fillAll()}catch(e){$('tkm').textContent=e.message}$('tkb').disabled=false};
 $('imp').onclick=()=>$('file').click();$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)importCSV(await f.text())};$('exp').onclick=backup;$('wipe').onclick=wipe;$('wyes').onclick=wipeYes;$('wno').onclick=()=>{$('wbox').hidden=true};
 $('fillb').onclick=fillAll;$('more').onclick=()=>{shown+=60;draw()};for(const i of FS)$(i).addEventListener('input',()=>{shown=60;draw()});
 try{const o=localStorage.getItem('flm_sort');if(o&&[...$('sort').options].some(x=>x.value===o))$('sort').value=o}catch(e){}
@@ -315,10 +352,10 @@ const late=setTimeout(()=>{if(!ready&&$('login').hidden)say('الأرشيف ما
 fbReady.then(({fs,uid})=>{
   dbf=fs;col=fs.collection('abokinan/users/'+uid);const D=firebase.firestore.FieldPath.documentId();
   col.where(D,'>=','flm-').where(D,'<','flm.').onSnapshot({includeMetadataChanges:true},sn=>{
-    const ch=sn.docChanges().length;raw={};key='';for(const d of sn.docs){if(d.id==='flm-cfg')key=d.data().key||'';else Object.assign(raw,d.data().m)}
-    if(!ready){if(sn.empty&&sn.metadata.fromCache)return;ready=true;clearTimeout(late);say('');$('add').disabled=$('opt').disabled=false;build();draw();if(!key)say('أول شي حط مفتاح OMDb من زر الإعدادات فوق، مرة وحدة بس.')}
+    const ch=sn.docChanges().length;raw={};key=tkey='';for(const d of sn.docs){if(d.id==='flm-cfg'){key=d.data().key||'';tkey=d.data().tmdb||''}else Object.assign(raw,d.data().m)}
+    if(!ready){if(sn.empty&&sn.metadata.fromCache)return;ready=true;clearTimeout(late);say('');$('add').disabled=$('opt').disabled=false;build();draw();if(!key&&!tkey)say('أول شي حط مفتاح OMDb من زر «الإعدادات» فوق، مرة وحدة بس.')}
     else if(ch)later();
-    if(!auto&&!sn.metadata.fromCache){auto=true;if(key&&need().length&&!filling)fillAll()}
+    if(!auto&&!sn.metadata.fromCache){auto=true;if(need().length&&!filling)fillAll()}
   },e=>{clearTimeout(late);say('ما قدرت افتح الأرشيف ('+(e?.code||'?')+').')});
 }).catch(()=>say('ما قدرت أتصل بـ Firebase. تأكد من النت والـ VPN وحدّث الصفحة.'));
 }</script></body></html>
