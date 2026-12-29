@@ -84,6 +84,14 @@ dialog label{display:block;font-size:13.5px;color:var(--mu);margin:12px 0 4px}
 .n{min-height:36px;padding:3px 10px;font-size:14px;font-weight:400;border-radius:10px;margin:4px 0 0 5px}
 #stars{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}#stars button{padding:0;font-size:17px;background:var(--bg)}#stars button[aria-pressed=true]{background:var(--ink);border-color:var(--ac);color:#E2B65A}
 @media(max-width:480px){#stars{grid-template-columns:repeat(5,1fr)}}
+/* timeline: two film reels on one line, each a normal slider so the keyboard works too */
+.yrs{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 2px;font-size:13.5px;color:var(--mu)}.yrs label{display:flex;align-items:center;gap:8px;margin:0}.yrs input{width:76px;min-height:40px;padding:4px;text-align:center;font-size:17px;font-weight:700;color:var(--tx);border-color:var(--ac)}.yrs output{text-align:center;color:var(--tx);font-weight:600}
+.tl{position:relative;height:62px;cursor:pointer}.tl .ln{position:absolute;inset:18px 15px auto;height:6px;border-radius:3px;background:var(--br)}.ln i{position:absolute;inset-block:0;border-radius:3px;background:linear-gradient(90deg,#C9973A,#E2B65A)}.ln s{position:absolute;top:15px;width:44px;margin-inline-start:-22px;text-align:center;text-decoration:none;font-size:12px;color:var(--mu)}.ln s::before{content:"";position:absolute;top:-6px;inset-inline-start:21.5px;width:1px;height:5px;background:var(--mu);opacity:.6}
+.tl input{-webkit-appearance:none;appearance:none;position:absolute;inset:6px 0 auto;width:100%;min-height:0;height:30px;margin:0;padding:0;border:0;background:none;box-shadow:none!important;pointer-events:none;touch-action:pan-y}
+.tl input::-webkit-slider-runnable-track{background:none;height:30px}.tl input::-moz-range-track{background:none}
+.tl input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border:0;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Ccircle cx='15' cy='15' r='13.5' fill='%2313203B' stroke='%23E2B65A' stroke-width='2.5'/%3E%3Cg fill='%23E2B65A'%3E%3Ccircle cx='15.0' cy='7.8' r='2.9'/%3E%3Ccircle cx='21.8' cy='12.8' r='2.9'/%3E%3Ccircle cx='19.2' cy='20.8' r='2.9'/%3E%3Ccircle cx='10.8' cy='20.8' r='2.9'/%3E%3Ccircle cx='8.2' cy='12.8' r='2.9'/%3E%3Ccircle cx='15' cy='15' r='1.6'/%3E%3C/g%3E%3C/svg%3E") center/100%;cursor:grab;pointer-events:auto}
+.tl input::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Ccircle cx='15' cy='15' r='13.5' fill='%2313203B' stroke='%23E2B65A' stroke-width='2.5'/%3E%3Cg fill='%23E2B65A'%3E%3Ccircle cx='15.0' cy='7.8' r='2.9'/%3E%3Ccircle cx='21.8' cy='12.8' r='2.9'/%3E%3Ccircle cx='19.2' cy='20.8' r='2.9'/%3E%3Ccircle cx='10.8' cy='20.8' r='2.9'/%3E%3Ccircle cx='8.2' cy='12.8' r='2.9'/%3E%3Ccircle cx='15' cy='15' r='1.6'/%3E%3C/g%3E%3C/svg%3E") center/100%;cursor:grab;pointer-events:auto}
+.tl input:focus-visible::-webkit-slider-thumb{outline:3px solid var(--pr);outline-offset:1px}.tl input:focus-visible::-moz-range-thumb{outline:3px solid var(--pr);outline-offset:1px}
 summary{cursor:pointer;padding:12px 0;font-weight:600}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.ltr{direction:ltr;text-align:left}.end{margin-top:16px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.rl,.lt{animation:none}.lt{opacity:.65}}
 #login{position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;place-items:center;padding:20px}
@@ -136,7 +144,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}.two{display:grid;grid-tem
 <div class="row end"><button id="save" class="main">حفظ</button><button id="close">إغلاق</button><a id="imdb" class="btn" target="_blank" rel="noopener">صفحته على IMDb</a><button id="ign" hidden></button><button id="del">حذف</button></div></dialog>
 
 <dialog id="sg" aria-labelledby="gh"><h2 id="gh">اقترح لي</h2>
-<div class="two"><div><label for="gk" style="margin-top:0">شو بدك تشوف؟</label><select id="gk"><option value="movie">فيلم</option><option value="tv">مسلسل</option><option value="">أي شي</option></select></div><div><label for="gg" style="margin-top:0">التصنيف</label><select id="gg"></select></div></div><label for="ge">الفترة</label><select id="ge"><option value="">أي زمن</option><option value="n">من 2010 لهلأ</option><option value="m">من 1990 لـ 2010</option><option value="o">كلاسيكي (أقدم من 1990)</option></select>
+<div class="two"><div><label for="gk" style="margin-top:0">شو بدك تشوف؟</label><select id="gk"><option value="movie">فيلم</option><option value="tv">مسلسل</option><option value="">أي شي</option></select></div><div><label for="gg" style="margin-top:0">التصنيف</label><select id="gg"></select></div></div><div class="yrs"><label>من <input id="ya" inputmode="numeric" maxlength="4" autocomplete="off"></label><output id="yt"></output><label>إلى <input id="yb" inputmode="numeric" maxlength="4" autocomplete="off"></label></div><div class="tl" id="tl"><div class="ln" aria-hidden="true"><i id="tf"></i></div><input type="range" id="ra" aria-label="أول سنة"><input type="range" id="rb" aria-label="آخر سنة"></div>
 <button id="sgo" class="main">اقترح لي</button><p id="gm" role="status" style="margin:10px 0 0"></p><div id="gc"></div>
 <div class="row end"><button id="gw" hidden>ضيفه لبدي شوفه</button><button id="gs" hidden>شفته، بدي قيّمه</button><button id="gn" hidden>ما بيهمني</button><a id="gi" class="btn" target="_blank" rel="noopener" hidden>صفحته على IMDb</a><button id="gx">إغلاق</button></div></dialog>
 
@@ -355,12 +363,21 @@ const save=()=>{
 const remove=()=>{const id=cur,t=raw[id].t;store({[id]:{del:true}});$('dlg').close();$('msg').hidden=false;$('msg').innerHTML=`انحذف «<bdi>${esc(t)}</bdi>». <button id="undo">تراجع</button>`;$('undo').onclick=()=>{store({[id]:{del:false}});say('رجع لمكانه.')}};
 // Suggestions: TMDB recommendations for a few titles he rated high, scored by how he rates each genre
 const GID={Action:[28,10759],Adventure:[12,10759],Animation:[16,16],Comedy:[35,35],Crime:[80,80],Documentary:[99,99],Drama:[18,18],Family:[10751,10751],Fantasy:[14,10765],History:[36,0],Horror:[27,0],Music:[10402,0],Mystery:[9648,9648],Romance:[10749,0],'Sci-Fi':[878,10765],Thriller:[53,0],War:[10752,10768],Western:[37,37]};
-const ERA={n:[2010,9999],m:[1990,2010],o:[1,1989]};
+// The period: both ends of a timeline. The first year also means everything older, the last one means up to today
+const Y0=1920,Y1=new Date().getFullYear(),tlv=()=>[+$('ra').value,+$('rb').value].sort((a,b)=>a-b);
+const eraOf=()=>{const [a,b]=tlv();return a===Y0&&b===Y1?'':(a===Y0?1:a)+'-'+(b===Y1?9999:b)};
+const tlDraw=()=>{const [a,b]=tlv(),pc=y=>(y-Y0)/(Y1-Y0)*100;$('tf').style.insetInlineStart=pc(a)+'%';$('tf').style.width=pc(b)-pc(a)+'%';$('ya').value=a;$('yb').value=b;
+  $('yt').textContent=a===Y0?(b===Y1?'كل السنين':b+' وأقدم'):b===Y1?a+' لهلأ':a===b?'سنة '+a:b-a===1?'سنتين':b-a+(b-a<11?' سنين':' سنة');$('sgo').textContent='اقترح لي'};
+const tlSet=(a,b)=>{const c=y=>Math.min(Y1,Math.max(Y0,y));[a,b]=[c(a),c(b)].sort((x,y)=>x-y);$('ra').value=a;$('rb').value=b;tlDraw()};
+for(const i of ['ra','rb']){const e=$(i);e.min=Y0;e.max=Y1;e.step=1;e.oninput=tlDraw;e.onchange=()=>tlSet(...tlv())} // the ends may pass each other while dragging
+for(const i of ['ya','yb'])$(i).onchange=()=>{const [a,b]=tlv(),v=parseInt($(i).value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)));if(!(v>999))return tlDraw();i==='ya'?tlSet(v,Math.max(v,b)):tlSet(Math.min(a,v),v)};
+$('tl').onclick=e=>{if(e.target.type==='range')return;const q=$('tl').querySelector('.ln').getBoundingClientRect(),y=Math.round(Y0+(q.right-e.clientX)/q.width*(Y1-Y0)),[a,b]=tlv();Math.abs(y-a)<=Math.abs(y-b)?tlSet(y,b):tlSet(a,y)};
+$('tl').querySelector('.ln').insertAdjacentHTML('beforeend',Array.from({length:Math.floor((Y1-Y0)/20)+1},(_,i)=>`<s style="inset-inline-start:${i*2000/(Y1-Y0)}%">${Y0+i*20}</s>`).join(''));tlSet(Y0,Y1);
 let pool=[],pages={},offered=new Set,sgKey='',sug=null,sgRun=0;
 const ggFill=()=>{const v=$('gg').value,k=$('gk').value;$('gg').innerHTML='<option value="">على ذوقك</option>'+Object.keys(GID).filter(g=>k!=='tv'||GID[g][1]).map(g=>`<option value="${g}">${esc(AR[g])}</option>`).join('');$('gg').value=v;if($('gg').selectedIndex<0)$('gg').value=''};
 const episode=f=>/episode/i.test(f.k||'');
 const buildPool=async(kind,genre,era)=>{
-  const E=ERA[era],inEra=y=>!E||(y>=E[0]&&y<=E[1]);
+  const E=era&&era.split('-').map(Number),few=E&&(E[1]<1990||E[1]-E[0]<8),inEra=y=>!E||(y>=E[0]&&y<=E[1]);
   const rated=films.filter(f=>f.r),mean=rated.length?rated.reduce((s,f)=>s+f.r,0)/rated.length:7;
   const taste={};for(const g in GID){const L=rated.filter(f=>f.g.includes(g));taste[g]=L.length?(L.reduce((s,f)=>s+f.r-mean,0)/(L.length+3)):0}
   const names=(ids,t)=>Object.keys(GID).filter(g=>GID[g][t==='tv'?1:0]&&ids.includes(GID[g][t==='tv'?1:0]));
@@ -379,26 +396,26 @@ const buildPool=async(kind,genre,era)=>{
     const fav=Object.keys(taste).sort((a,b)=>taste[b]-taste[a]).slice(0,4);
     for(const type of kind?[kind]:['movie','tv']){const i=type==='tv'?1:0,G=genre?[GID[genre][i]]:fav.map(g=>GID[g][i]);if(genre&&!G[0])continue;
       const D=i?'first_air_date':'primary_release_date',when=E?{...(E[0]>1&&{[D+'.gte']:E[0]+'-01-01'}),[D+'.lte']:E[1]>3000?today():E[1]+'-12-31'}:{};
-      const find=pg=>tmdb('discover/'+type,{language:'en-US',sort_by:'vote_average.desc','vote_count.gte':era==='o'?(i?'80':'300'):'600',include_adult:'false',with_genres:G.filter(Boolean).join('|'),...when,page:String(pg)}),P=pages[type]??={left:[1,2,3,4,5],n:5},count=()=>Object.keys(got).length;
+      const find=pg=>tmdb('discover/'+type,{language:'en-US',sort_by:'vote_average.desc','vote_count.gte':few?(i?'80':'300'):'600',include_adult:'false',with_genres:G.filter(Boolean).join('|'),...when,page:String(pg)}),P=pages[type]??={left:[1,2,3,4,5],n:5},count=()=>Object.keys(got).length;
       for(let t=0,was=count();t<3&&P.left.length&&count()===was;t++){const q=await find(P.left.splice(Math.floor(Math.random()*P.left.length),1)[0]),max=q?.total_pages||0; // no page twice; more pages open when these end
         P.left=P.left.filter(p=>p<=max);if(!P.left.length)while(P.n<max&&P.left.length<5)P.left.push(++P.n);(q?.results||[]).forEach(x=>take(x,type,0,null))}}}
   return Object.values(got).sort((a,b)=>b.s-a.s)};
 const sgBtns=on=>{for(const i of ['gw','gs','gn','gi'])$(i).hidden=!on};
-const suggest=async()=>{const run=++sgRun,kind=$('gk').value,genre=$('gg').value,era=$('ge').value,live=()=>run===sgRun&&$('sg').open;$('sgo').disabled=true;sgBtns(false);$('gc').textContent='';$('gm').textContent='عم يدوّر على شي بيعجبك…';sug=null;
+const suggest=async()=>{const run=++sgRun,kind=$('gk').value,genre=$('gg').value,era=eraOf(),live=()=>run===sgRun&&$('sg').open;$('sgo').disabled=true;sgBtns(false);$('gc').textContent='';$('gm').textContent='عم يدوّر على شي بيعجبك…';sug=null;
   try{const k=[kind,genre,era].join();if(sgKey!==k){pool=[];pages={};sgKey=k}
     for(let round=0;round<3&&!sug;round++){if(!pool.length)pool=await buildPool(kind,genre,era);if(!live())return;
       while(pool.length){const c=pool.shift();offered.add(c.id);const [type,n]=c.id.split(':'),d=await tdetail(type,n);if(!live())return;if(!d)continue;
         const {imdb,...f}=d,id=/^tt\d+$/.test(imdb)?imdb:'mt'+type[0]+n;if(raw[id]&&!raw[id].del)continue;
         if(key&&id.startsWith('tt')){const o=await omdb({i:id}).catch(()=>null);if(!live())return;if(o){const q=conv(o);if(q.i)f.i=q.i;for(const k of ['p','ds','c','d'])if(!f[k]?.length)f[k]=q[k]}}
         sug={...f,id,ti:c.id,xt:1,why:c.why};break}}
-    if(!sug){$('gm').textContent='ما لقيت شي جديد بهالاختيار. جرّب تصنيف تاني أو فترة تانية.';return}
+    if(!sug){$('gm').textContent='ما لقيت شي جديد بهالاختيار. جرّب تصنيف تاني أو وسّع الفترة.';return}
     const f=sug,W=f.why.sort((a,b)=>b.r-a.r).slice(0,2);$('gm').textContent='';
     $('gc').innerHTML=`<div class="pickcard"><div>${cover(f.p,f.t)}</div><div><h3><bdi>${esc(f.t)}</bdi></h3><p>${[f.ta,f.y||'',f.i?'IMDb '+f.i:'',f.k==='TV Series'?'مسلسل':''].filter(Boolean).map(x=>`<bdi>${esc(x)}</bdi>`).join(' · ')}</p><p>${esc(f.g.map(g=>AR[g]||g).join('، '))}</p>${W.length?`<p class="why">لأنك عطيت ${W.map(w=>`<bdi>${esc(w.t)}</bdi> ${esc(w.r)}`).join(' و')}</p>`:''}${f.d.length?`<p>${f.k==='TV Series'?'صنّاع العمل':'إخراج'}: <bdi>${esc(f.d.join(', '))}</bdi></p>`:''}${f.c.length?`<p>تمثيل: <bdi>${esc(f.c.slice(0,4).join(', '))}</bdi></p>`:''}</div>${f.ds?`<p class="plot" dir="auto">${esc(f.ds)}</p>`:''}</div>`;
     sgBtns(true);$('gi').hidden=!f.id.startsWith('tt');$('gi').href='https://www.imdb.com/title/'+f.id+'/'
   }catch(e){if(live())$('gm').textContent=e.message}finally{if(run===sgRun){$('sgo').disabled=false;$('sgo').textContent=sug?'غيره':'اقترح لي'}}};
 const sgClean=()=>{const {why,...f}=sug;return f};
 $('sug').onclick=()=>{ggFill();$('sg').showModal();if(!tkey){$('gm').textContent='الاقتراحات بدها مفتاح TMDB. حطه من «الإعدادات» وارجع لهون.';$('sgo').disabled=true}else{$('sgo').disabled=false;if(!sug)$('gm').textContent=''}};
-$('gk').onchange=()=>{ggFill();$('sgo').textContent='اقترح لي'};$('gg').onchange=$('ge').onchange=()=>{$('sgo').textContent='اقترح لي'};$('sgo').onclick=suggest;$('gx').onclick=()=>$('sg').close();$('sg').onclose=()=>{sgRun++;$('sgo').textContent='اقترح لي';$('gc').textContent='';sgBtns(false);sug=null};
+$('gk').onchange=()=>{ggFill();$('sgo').textContent='اقترح لي'};$('gg').onchange=()=>{$('sgo').textContent='اقترح لي'};$('sgo').onclick=suggest;$('gx').onclick=()=>$('sg').close();$('sg').onclose=()=>{sgRun++;$('sgo').textContent='اقترح لي';$('gc').textContent='';sgBtns(false);sug=null};
 $('gw').onclick=()=>{const {id,...f}=sgClean();store({[id]:{...f,r:0,dt:'',del:false,at:Date.now()}});sgBtns(false);$('gm').textContent=`انضاف «${f.t}» لقائمة بدي شوفه.`};
 $('gn').onclick=()=>{const t=sug.ti;nah={...nah,[t]:1};col.doc('flm-cfg').set({nah:{[t]:1}},{merge:true}).catch(()=>{});suggest()};
 $('gs').onclick=()=>{const f=sgClean();$('sg').close();openF();$('find').hidden=true;pick=f;form(f);mode()};
