@@ -1,5 +1,5 @@
 // أبو كنان: تشغيل بدون نت
-const CACHE='abk-v3';
+const CACHE='abk-v4';
 const CORE=['./','./index.html','./films.html','./manifest.webmanifest','./icon-192.png','./icon-512.png',
  'https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js',
  'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js',
