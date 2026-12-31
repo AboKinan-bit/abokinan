@@ -1,5 +1,5 @@
 // أبو كنان: تشغيل بدون نت
-const CACHE='abk-v4';
+const CACHE='abk-v5';
 const CORE=['./','./index.html','./films.html','./manifest.webmanifest','./icon-192.png','./icon-512.png',
  'https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js',
  'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js',
@@ -14,6 +14,9 @@ self.addEventListener('fetch',e=>{
  if(u.origin===location.origin&&(r.mode==='navigate'||u.pathname.endsWith('/')||u.pathname.endsWith('.html'))){
   const pg=u.pathname.endsWith('films.html')?'./films.html':'./index.html';
   e.respondWith(fetch(r.url,{cache:'no-cache'}).then(res=>{const c=res.clone();if(res.ok)caches.open(CACHE).then(x=>x.put(pg,c));return res}).catch(()=>caches.match(pg)));return}
+ // ملفات القراءة: كبيرة وما بتتغيّر، بتنزل مرة وحدة وبتضل محفوظة
+ if(u.origin===location.origin&&u.pathname.includes('/ocr/')){
+  e.respondWith(caches.open('ocr-abk-1').then(x=>x.match(r).then(m=>m||fetch(r).then(res=>{if(res.ok)x.put(r,res.clone());return res}))));return}
  // مكتبة Firebase والخطوط والأيقونات: من المحفوظ أول
  if(u.hostname==='www.gstatic.com'||u.hostname==='fonts.gstatic.com'||u.hostname==='fonts.googleapis.com'||u.origin===location.origin){
   e.respondWith(caches.match(r).then(m=>m||fetch(r).then(res=>{const c=res.clone();caches.open(CACHE).then(x=>x.put(r,c));return res})))}

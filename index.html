@@ -8,6 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <style>
+.scg{display:grid;gap:10px}.scr{display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--pr) 12%,transparent)!important}.scau{margin:0;font-size:14px;color:var(--in)}#scn .au{border-color:var(--in);background:color-mix(in srgb,var(--in) 10%,transparent)}
 #login{position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;place-items:center;padding:20px}
 #login[hidden]{display:none}
 #login form{width:min(380px,100%);display:grid;gap:12px;background:var(--card);border:1px solid var(--br);border-radius:16px;padding:22px}
@@ -60,7 +61,7 @@ input,select{width:100%;padding:8px;border:1px solid var(--br);border-radius:6px
 .bar{height:7px;background:var(--bg);border-radius:4px;overflow:hidden;margin-top:3px}
 .bar i{display:block;height:100%;background:var(--ex)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-#st{z-index:18;position:fixed;bottom:12px;left:12px;background:var(--tx);color:var(--bg);padding:7px 12px;border-radius:8px;opacity:0;transition:.3s}
+#st{z-index:18;pointer-events:none;position:fixed;bottom:12px;left:12px;background:var(--tx);color:var(--bg);padding:7px 12px;border-radius:8px;opacity:0;transition:.3s}
 #st.on{opacity:1}
 .hide{display:none}
 .ttl{display:inline-block;transition:opacity .4s,transform .4s}
@@ -801,13 +802,14 @@ function selfView(){
   return topbar('الذاتية',"go('hub')")+
    (SDOC?'':`<div class="c ex"><small>البيانات محفوظة على هالجهاز بس، ورفع المستندات بيشتغل لما تفتح البرنامج من claude.ai.</small></div>`)+
    (ex.length?`<div class="c"><h3 style="margin:0 0 6px">تنبيهات</h3>${ex.map(x=>`<div class="r" style="cursor:pointer" onclick="SCAT='${x.c}';SREC='${x.r.id}';render()"><span>${esc(x.lb)}: ${esc(SC[x.c].title(x.r))}</span><b class="${x.days<0?'ex':'ln'}">${x.days<0?'منتهي من '+(-x.days)+' يوم':x.days==0?'بينتهي اليوم':'باقي '+x.days+' يوم'}</b></div>`).join('')}</div>`:'')+
+   (SCOL?scanCard('صوّر أي وثيقة'):'')+
    `<div class="hubg">${SKEYS.map(k=>`<button class="tile sm" onclick="SCAT='${k}';render();scrollTo(0,0)"><span class="ti">${svg(SC[k].ic,26)}</span><b>${SC[k].t}</b><small>${SELF[k].length?SELF[k].length+' مسجّل':'فاضي'}</small></button>`).join('')}</div>`}
 function copyBtn(v){return `<button class="cp" onclick="cpy(this)" data-v="${esc(v)}" aria-label="نسخ">${svg('copy',15)}</button>`}
 function cpy(b){const v=b.dataset.v;try{navigator.clipboard.writeText(v).then(()=>st('تم النسخ'),()=>st('ما قدرت انسخ'))}catch(e){st('ما قدرت انسخ')}}
 function selfList(){
   if(SCAT=='pharm')return pharmList();
   const c=SC[SCAT],L=SELF[SCAT];
-  return topbar(c.t,"SCAT=null;render()")+`<p><button class="btn" onclick="newRec()">+ إضافة ${c.one}</button></p>`+
+  return topbar(c.t,"SCAT=null;render()")+(SCOL?scanCard('صوّر وثيقة'):'')+`<p><button class="btn s" onclick="newRec()">+ إضافة ${c.one} بدون صورة</button></p>`+
    (L.length?L.map(r=>{const keys=c.f.filter(f=>f[2]=='c'&&r[f[0]]).slice(0,3);
      return `<div class="c rc" onclick="SREC='${r.id}';render();scrollTo(0,0)"><div class="row" style="justify-content:space-between"><b>${esc(c.title(r))}</b><small class="mu">${esc(c.sub(r))}${(r.docs||[]).length?' · 📎 '+r.docs.length:''}</small></div>${keys.map(f=>`<div class="kv" onclick="event.stopPropagation()"><span>${esc(f[1])}</span><b dir="auto">${esc(r[f[0]])}</b>${copyBtn(r[f[0]])}</div>`).join('')}</div>`}).join(''):`<div class="c"><p class="mu">ما في شي لهلأ.</p></div>`)}
 function curRec(){return SCAT&&SELF[SCAT].find(r=>r.id==SREC)}
@@ -817,7 +819,7 @@ function selfRec(){
   const docs=r.docs||[];setTimeout(loadThumbs,0);
   return topbar(c.title(r),"SREC=null;render()")+`<div class="c">${rows||'<p class="mu">ما في بيانات.</p>'}<p class="row" style="margin-bottom:0"><button class="btn" onclick="SEDIT=JSON.parse(JSON.stringify(curRec()));render()">تعديل</button><button class="btn s" onclick="sure(this,delRec)">حذف</button></p></div>`+
    `<div class="c"><h3 style="margin:0 0 8px">المستندات والصور</h3>${docs.length?`<div class="thg">${docs.map(d=>`<button class="th2" onclick="viewImg('${d.id}')"><span class="tim" id="t-${d.id}">${IMG[d.id]?`<img src="${IMG[d.id]}" alt="">`:'⏳'}</span><small>${esc(d.n)}</small></button>`).join('')}</div>`:'<p class="mu" style="margin-top:0">ما في مستندات. ارفع صورة هوية أو جواز أو أي مستند.</p>'}
-   ${SCAT=='pharm'?`<p class="row" style="margin-bottom:0"><button class="btn" style="gap:6px" onclick="scPick(true)">${svg('cam',16)} صوّر صفحة</button><button class="btn s" onclick="scPick(false)">من الاستوديو</button></p>`:SCOL?`<p class="row" style="margin-bottom:0"><input id="dn" placeholder="اسم المستند (مثلاً: هوية - وجه)" style="flex:1;min-width:160px"><button class="btn" onclick="$('#upf').click()">${svg('cam',16)} رفع صورة</button></p><input type="file" id="upf" accept="image/*" multiple class="hide" onchange="upImgs(this)">`:'<p class="mu"><small>رفع المستندات بيشتغل لما تفتح البرنامج من claude.ai.</small></p>'}</div>`}
+   ${SCOL?`<p class="row" style="margin-bottom:0"><button class="btn" style="gap:6px" onclick="scPick(true)">${svg('cam',16)} صوّر مستند</button><button class="btn s" onclick="scPick(false)">من الاستوديو</button></p>`:'<p class="mu"><small>رفع المستندات بيشتغل لما تفتح البرنامج من claude.ai.</small></p>'}</div>`}
 function newRec(){const r={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),docs:[]};if(SCAT=='people'&&!SELF.people.length)r.rel='أنا';SEDIT=r;render();scrollTo(0,0)}
 function selfForm(){
   const c=SC[SCAT],r=SEDIT,isNew=!SELF[SCAT].some(x=>x.id==r.id);
@@ -838,22 +840,6 @@ async function loadThumbs(){const r=curRec();if(!r||!SCOL)return;
   for(const d of r.docs||[]){if(IMG[d.id]||IMGL[d.id])continue;IMGL[d.id]=1;
     try{const sn=await SCOL.doc('img-'+d.id).get();if(sn.exists){const x=sn.data();IMG[d.id]='data:'+(x.mime||'image/jpeg')+';base64,'+x.d}}catch(e){}
     delete IMGL[d.id];const t=$('#t-'+d.id);if(t)t.innerHTML=IMG[d.id]?`<img src="${IMG[d.id]}" alt="">`:'⚠️'}}
-function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
-  im.onload=()=>{URL.revokeObjectURL(u);let mx=2000,q=.85,out='';
-    for(let k=0;k<12;k++){const s=Math.min(1,mx/Math.max(im.width,im.height)),w=Math.round(im.width*s),h=Math.round(im.height*s),cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);
-      out=cv.toDataURL('image/jpeg',q).split(',')[1];if(out.length<235000)return res(out);if(q>.6)q-=.1;else mx=Math.round(mx*.8)}
-    rej('big')};
-  im.onerror=()=>{URL.revokeObjectURL(u);rej('bad')};im.src=u})}
-async function upImgs(inp){
-  const files=[...inp.files];inp.value='';const r=curRec();if(!r||!files.length)return;
-  const base=($('#dn')&&$('#dn').value.trim())||'مستند';let ok=0;
-  for(let i=0;i<files.length;i++){
-    st('عم يرفع '+(i+1)+' من '+files.length+'...');
-    try{const d=await shrink(files[i]),id='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n=files.length>1?base+' '+(i+1):base;
-      await SCOL.doc('img-'+id).set({d,mime:'image/jpeg',n,rec:r.id,at:Date.now()});
-      IMG[id]='data:image/jpeg;base64,'+d;(r.docs=r.docs||[]).push({id,n,at:Date.now()});ok++}
-    catch(e){st(e=='bad'?'الملف مو صورة':e&&e.code=='quota_exceeded'?'قاعدة البيانات ممتلئة':'فشل رفع الصورة')}}
-  if(ok){await selfSave();render();st('انرفع '+ok+' مستند')}}
 function viewImg(id){const r=curRec(),d=r&&(r.docs||[]).find(x=>x.id==id);if(!d||!IMG[id])return;IVW=id;
   $('#iv').innerHTML=`<div class="ivb"><b>${esc(d.n)}</b><span class="row"><button class="btn s" onclick="dlImg()">تنزيل</button><button class="btn s" onclick="sure(this,delImg)">حذف</button><button class="btn" onclick="ivClose()">إغلاق</button></span></div><img src="${IMG[id]}" alt="${esc(d.n)}">`;$('#iv').classList.add('on')}
 function ivClose(){IVW=null;$('#iv').classList.remove('on');$('#iv').innerHTML=''}
@@ -941,64 +927,222 @@ function scSharp(cv){const c=fitCv(cv,1400),W=c.width,H=c.height,d=c.getContext(
 function scB64(cv){let q=.88,mx=2200,o='';for(let k=0;k<14;k++){const c=Math.max(cv.width,cv.height)>mx?fitCv(cv,mx):cv;o=c.toDataURL('image/jpeg',q).split(',')[1];if(o.length<480000)return o;if(q>.66)q-=.08;else mx=Math.round(mx*.85)}throw 'big'}
 function scRot(cv,r){if(!r)return cv;const o=mkCv(r%2?cv.height:cv.width,r%2?cv.width:cv.height),g=o.getContext('2d');g.translate(o.width/2,o.height/2);g.rotate(r*Math.PI/2);g.drawImage(cv,-cv.width/2,-cv.height/2);return o}
 
-function scPick(cam,more){if(!SCOL){st('لازم تكون فايت على حسابك لترفع وثائق');return}
-  const i=document.createElement('input');i.type='file';i.accept='image/*';if(cam)i.setAttribute('capture','environment');else i.multiple=true;i.className='hide';document.body.appendChild(i);
-  i.onchange=()=>{const f=[...i.files];i.remove();if(!f.length)return;if(more&&SCN){SCN.q.push(...f);scNext()}else scStart(f)};i.oncancel=()=>i.remove();i.click()}
-function scStart(files){const r=curRec();SCN={q:files,pages:[],rec:r?r.id:null,m:{kind:'إيصال ضريبة',name:'',date:''}};scNext()}
+function scPick(cam){if(!SCOL){st('لازم تكون فايت على حسابك لترفع وثائق');return}scFile(cam,!cam,f=>scStart(f))}
+function scFile(cam,multi,cb){const i=document.createElement('input');i.type='file';i.accept='image/*';if(cam)i.setAttribute('capture','environment');if(multi)i.multiple=true;i.className='hide';document.body.appendChild(i);i.onchange=()=>{const f=[...i.files];i.remove();if(f.length)cb(f)};i.oncancel=()=>i.remove();i.click()}
+/* cat: القسم، tgt: السجل اللي رح تنضاف عليه (فاضي = جديد)، m: الخانات، au: يلي انقرا من الصورة، tc: يلي عدّلها هو بإيده */
+function scStart(files){const r=curRec();SCN={q:files,pages:[],cat:SCAT||'',fixed:!!SCAT,tgt:r?r.id:'',rec:!!r,m:{},rd:{},au:{},tc:{},dn:'',all:false,rq:0};scFill();scNext()}
 const tick=()=>new Promise(r=>setTimeout(r,40));
-async function scNext(){const s=SCN;if(!s||!s.q.length)return;const f=s.q.shift();s.src=null;s.busy='عم حسّن الصورة...';s.crop=false;s.rot=0;s.mode='auto';scUi();await tick();
+async function scNext(){const s=SCN;if(!s||!s.q.length)return;const f=s.q.shift();s.src=null;s.busy='عم حسّن الصورة...';s.crop=false;s.rot=0;s.mode='auto';s.rdP=false;scUi();await tick();
   try{s.src=await scRead(f)}catch(e){st('الملف مو صورة');s.busy='';if(SCN!=s)return;if(s.q.length)return scNext();if(s.pages.length){s.src=null;scUi()}else scClose();return}
-  if(SCN!=s)return;try{s.quad=scDetect(s.src)}catch(e){s.quad=null}s.found=!!s.quad;await scRun()}
+  if(SCN!=s)return;try{s.quad=scDetect(s.src)}catch(e){s.quad=null}s.found=!!s.quad;await scRun();scReadNow()}
 async function scRun(){const s=SCN;if(!s||!s.src)return;s.busy='عم حسّن الصورة...';scUi();await tick();if(SCN!=s)return;
   try{const w=scWarp(s.src,s.quad);s.sh=scSharp(w);s.out=scRot(s.mode=='orig'?w:scEnh(w,s.mode),s.rot)}catch(e){try{console.error(e)}catch(_){}s.out=s.src;st('ما قدرت حسّنها، رح تنحفظ متل ما هي')}
   s.busy='';scUi()}
-function scMeta(){const s=SCN;if(!s)return;['kind','name','date'].forEach(k=>{const e=$('#sc-'+k);if(e)s.m[k]=e.value.trim()})}
+/* القراءة بتصير بالخلفية وهو عم يشوف الصورة */
+async function scReadNow(){const s=SCN;if(!s||!s.src)return;const id=++s.rq,src=s.src,quad=s.quad,r0=s.rot;s.rd1='عم اقرا الوثيقة...'+(OCW?'':' أول مرة بدها وقت أطول، لأنها عم تنزّل ملفات القراءة (6 ميغا، مرة وحدة بس).');scUi();
+  try{const o=await Promise.race([ocRead(scRot(scWarp(src,quad),r0),s.fixed?s.cat:''),new Promise((_,j)=>setTimeout(()=>j('time'),120000))]);if(SCN!=s||id!=s.rq)return;scMeta();s.rd1='';
+    if(o.rot&&s.src==src&&s.rot==r0){s.rot=(s.rot+o.rot)%4;s.out=scRot(s.out,o.rot)}
+    s.det=o.cat||s.det||'';if(!s.fixed&&o.cat&&!s.tcat)s.cat=o.cat;if(o.dn&&!s.tdn)s.dn=o.dn;s.rd={...o.m,...s.rd};s.rdc=s.rdc||o.cat||(s.fixed?s.cat:'');
+    s.msg=Object.keys(o.m).length&&o.cat==s.cat?'':o.q<25?'ما قدرت اقرا هالصورة. عبّي الخانات بإيدك، أو صوّرها أقرب وبضو أحسن.':s.cat?'':'ما عرفت نوع هالوثيقة. اختار القسم وعبّي الخانات بإيدك.';scMatch();scFill()}
+  catch(e){if(SCN!=s||id!=s.rq)return;scMeta();s.rd1='';s.msg=e=='time'?'القراءة طوّلت، فوقّفتها. فيك تعبّي الخانات بإيدك.':'ما قدرت شغّل القراءة. تأكد من النت وجرّب مرة تانية، أو عبّي بإيدك.'}
+  scUi()}
+function scSkip(){scMeta();SCN.rq++;SCN.rd1='';scUi()}
+/* الوثيقة لمين؟ بيطابق بالرقم أول، وبعدها بالاسم الكامل */
+function scMatch(){const s=SCN;if(s.rec||s.ttgt||!s.cat)return;const L=SELF[s.cat]||[],m=s.rd,n=v=>normNum(v||'').replace(/^0+/,''),nm=v=>ocN(String(v||''));let r=null;
+  for(const k of ({people:['nid','idno','pass'],meters:['sub','num'],cars:['plate','chassis','engine'],props:[],pharm:['num'],other:[]})[s.cat])if(!r&&m[k]&&n(m[k]))r=L.find(x=>n(x[k])==n(m[k])&&(s.cat!='meters'||!m.kind||!x.kind||x.kind==m.kind));
+  if(!r&&s.cat=='people'&&m.name&&m.name.includes(' '))r=L.find(x=>nm(x.name)&&(nm(x.name)==nm(m.name)||(nm(m.name).length>8&&lev(nm(x.name),nm(m.name))<=1)||(m.father&&nm(x.name)==ocN(m.name.split(' ')[0]+m.father+m.name.split(' ').slice(1).join('')))));
+  s.tgt=r?r.id:''}
+/* الأولوية: شو كتب بإيده، بعدها المسجّل من قبل، بعدها المقروء */
+function scFill(){const s=SCN;if(!s.cat)return;const r=s.tgt&&SELF[s.cat].find(x=>x.id==s.tgt),same=s.rdc==s.cat,m={};s.au={};
+  for(const f of SC[s.cat].f){const k=f[0];if(k in s.tc)m[k]=s.tc[k];else if(r&&r[k])m[k]=r[k];else if(same&&s.rd[k]&&(f[2]!='sel'||f[3].includes(s.rd[k]))){m[k]=s.rd[k];s.au[k]=1}}
+  if(s.cat=='pharm'&&!m.kind)m.kind=s.rdc=='pharm'||s.rd1||!s.src?'':'أخرى';s.m=m}
+function scMeta(){const s=SCN;if(!s||!s.cat)return;for(const f of SC[s.cat].f){const k=f[0],e=$('#sc-'+k);if(e){const v=e.value.trim();if(v!=(s.m[k]||'')){s.tc[k]=v;s.m[k]=v;delete s.au[k]}}}const d=$('#sc-dn');if(d&&d.value.trim()!=s.dn){s.dn=d.value.trim();s.tdn=1}}
+function scCat(v){scMeta();const s=SCN;s.cat=v;s.tcat=1;s.fixed=false;s.tgt='';s.ttgt=0;s.tc={};s.m={};scMatch();scFill();s.q0=1;const g=$('#scg');if(g)g.innerHTML='';scUi()}
+function scTgt(v){scMeta();const s=SCN;s.tgt=v;s.ttgt=1;scFill();const g=$('#scg');if(g)g.innerHTML='';scUi()}
 function scMode(m){scMeta();SCN.mode=m;scRun()}
 function scTurn(){scMeta();const s=SCN;s.rot=(s.rot+1)%4;s.out=scRot(s.out,1);scUi()}
+const SMAIN={people:['rel','name','nid'],props:['name','kind','num','owner'],meters:['kind','name','sub','owner'],cars:['name','plate','owner'],pharm:['kind','name','num','date','amt'],other:['name','val']};
+function scForm(){const s=SCN,o=(v,t,c)=>`<option value="${esc(v)}"${c?' selected':''}>${esc(t)}</option>`;
+  let h='';if(s.rd1)h+=`<p class="scx scr"><span style="flex:1">⏳ ${s.rd1}</span><button class="btn s" onclick="scSkip()">تخطّي</button></p>`;else if(s.msg)h+=`<p class="scx">${esc(s.msg)}</p>`;
+  if(!s.rec){h+=`<div class="f"><div><label for="sc-cat">القسم</label><select id="sc-cat" onchange="scCat(this.value)">${s.cat?'':o('','اختار القسم',1)}${SKEYS.map(k=>o(k,SC[k].t,k==s.cat)).join('')}</select></div>`;
+    if(s.cat&&SELF[s.cat].length)h+=`<div><label for="sc-tgt">لمين الوثيقة؟</label><select id="sc-tgt" onchange="scTgt(this.value)">${o('','+ سجل جديد',!s.tgt)}${SELF[s.cat].map(r=>o(r.id,SC[s.cat].title(r),r.id==s.tgt)).join('')}</select></div>`;h+='</div>';
+    if(s.fixed&&s.det&&s.det!=s.cat&&!s.rd1)h+=`<p class="scx scr"><span style="flex:1">هالوثيقة مبيّنة إنها لقسم «${SC[s.det].t}».</span><button class="btn s" onclick="scCat('${s.det}')">انقلها لهنيك</button></p>`}
+  if(!s.cat)return h;
+  const F=SC[s.cat].f,sh=F.filter(f=>s.all||SMAIN[s.cat].includes(f[0])||s.au[f[0]]||f[0]in s.tc);
+  if(Object.keys(s.au).length)h+=`<p class="scau">✓ الخانات الملوّنة انقرت من الصورة. قارنها بالصورة قبل ما تحفظ، خاصة الأرقام.</p>`;
+  h+=`<div class="f">${s.cat=='pharm'?'':`<div><label for="sc-dn">اسم المستند</label><input id="sc-dn" dir="auto" autocomplete="off" value="${esc(s.dn)}" placeholder="مثلاً: هوية - وجه"></div>`}${sh.map(f=>{const k=f[0],v=s.m[k]||'',c=s.au[k]?' class="au"':'';
+    if(f[2]=='sel')return `<div><label for="sc-${k}">${f[1]}</label><select id="sc-${k}"${c}>${(f[3].includes('')?[]:['']).concat(f[3]).map(x=>o(x,x||'—',x==v)).join('')}</select></div>`;
+    if(f[2]=='area')return `<div style="grid-column:1/-1"><label for="sc-${k}">${f[1]}</label><textarea id="sc-${k}" rows="2">${esc(v)}</textarea></div>`;
+    return `<div><label for="sc-${k}">${f[1]}</label><input id="sc-${k}"${c} ${f[2]=='date'?'type="date"':'dir="auto"'} autocomplete="off" value="${esc(v)}"></div>`}).join('')}</div>`;
+  if(!s.all)h+=`<button class="btn s" style="justify-self:start" onclick="scMeta();SCN.all=true;scUi()">كل الخانات</button>`;
+  return h}
 function scClose(){SCN=null;const e=$('#scn');e.classList.remove('on');e.innerHTML=''}
 function scUi(){scMeta();const s=SCN,e=$('#scn');if(!s){scClose();return}e.classList.add('on');
-  const r=s.rec&&SELF.pharm.find(x=>x.id==s.rec),pg=s.pages.length+1,tot=s.pages.length+s.q.length+1,B=!!s.busy;
+  const r=s.rec&&SELF[s.cat].find(x=>x.id==s.tgt),pg=s.pages.length+1,tot=s.pages.length+s.q.length+1,B=!!s.busy;
   if(s.crop){e.innerHTML=`<div class="ivb"><b>حرّك الزوايا الأربعة على حدود الورقة</b></div><div class="scs" id="scs"><div class="scw" id="scw"></div></div><div class="scf"><p class="row" style="margin:0"><button class="btn" onclick="scCropOk()">تم</button><button class="btn s" onclick="scCropFull()">بدون قص</button><button class="btn s" onclick="SCN.crop=false;scUi()">إلغاء</button></p></div>`;scCropUi();return}
   const wn=[];if(!B&&s.src){if(s.sh<SHMIN)wn.push('⚠️ الصورة مغبّشة، والتحسين ما بيرجّع كتابة مو مبيّنة. الأحسن تعيد التصوير والموبايل ثابت.');if(!s.found&&!s.quad)wn.push('ما قدرت حدّد أطراف الورقة، فتركتها كاملة. فيك تكبس «قص» وتحددها بإيدك.')}
-  e.innerHTML=`<div class="ivb"><b>${r?'إضافة صفحات: '+esc(SC.pharm.title(r)):'وثيقة جديدة'}${tot>1?' · صفحة '+pg+' من '+tot:''}</b><button class="btn s" onclick="sure(this,scClose)">إلغاء</button></div>
+  const sy0=e.scrollTop;e.innerHTML=`<div class="ivb"><b>${r?'إضافة صفحات: '+esc(SC[s.cat].title(r)):'وثيقة جديدة'}${tot>1?' · صفحة '+pg+' من '+tot:''}</b><button class="btn s" onclick="sure(this,scClose)">إلغاء</button></div>
    <div class="scs" id="scs">${B?`<p class="scb">${s.busy}</p>`:''}</div>
    <div class="scf">${wn.map(w=>`<p class="scx">${w}</p>`).join('')}
     <div class="seg" style="margin:0">${[['auto','محسّنة'],['bw','أبيض وأسود'],['orig','الأصلية']].map(([k,t])=>`<button class="${s.mode==k?'on':''}" ${B?'disabled':''} onclick="scMode('${k}')">${t}</button>`).join('')}</div>
     <p class="row" style="margin:0"><button class="btn s" ${B?'disabled':''} onclick="scMeta();SCN.crop=true;scUi()">قص</button><button class="btn s" ${B?'disabled':''} onclick="scTurn()">تدوير</button><button class="btn s" ${B?'disabled':''} onclick="scRetake()">إعادة التصوير</button></p>
-    ${r?'':`<div class="f"><div><label for="sc-kind">نوع الوثيقة</label><select id="sc-kind">${PKINDS.map(k=>`<option${k==s.m.kind?' selected':''}>${k}</option>`).join('')}</select></div><div><label for="sc-name">الوصف (اختياري)</label><input id="sc-name" dir="auto" autocomplete="off" value="${esc(s.m.name)}" placeholder="مثلاً: ضريبة دخل 2026"></div><div><label for="sc-date">تاريخ الوثيقة (اختياري)</label><input id="sc-date" type="date" value="${esc(s.m.date)}"></div></div>`}
-    <p class="row" style="margin:0">${s.q.length?`<button class="btn" style="flex:1;justify-content:center" ${B?'disabled':''} onclick="scKeep()&&scNext()">الصفحة التالية</button>`:`<button class="btn" style="flex:1;justify-content:center" ${B?'disabled':''} onclick="scSave()">حفظ</button><button class="btn s" ${B?'disabled':''} onclick="scMore()">+ صفحة كمان</button>`}</p></div>`;
-  if(!B&&s.out)$('#scs').appendChild(s.out)}
-function scRetake(){scMeta();const i=document.createElement('input');i.type='file';i.accept='image/*';i.setAttribute('capture','environment');i.className='hide';document.body.appendChild(i);i.onchange=()=>{const f=i.files[0];i.remove();if(f&&SCN){SCN.q.unshift(f);scNext()}};i.oncancel=()=>i.remove();i.click()}
-function scKeep(){const s=SCN;scMeta();if(!s.out)return true;try{s.pages.push(scB64(s.out));s.out=s.src=null;return true}catch(e){st('الصورة كبيرة كتير، جرّب «أبيض وأسود»');return false}}
+    <div id="scg" class="scg">${scForm()}</div>
+    <p class="row" style="margin:0">${s.q.length?`<button class="btn" style="flex:1;justify-content:center" ${B?'disabled':''} onclick="scKeep()&&scNext()">الصفحة التالية</button>`:`<button class="btn" style="flex:1;justify-content:center" ${B||s.rd1||!s.cat?'disabled':''} onclick="scSave()">حفظ</button><button class="btn s" ${B?'disabled':''} onclick="scMore()">+ صفحة كمان</button>`}</p></div>`;
+  if(!B&&s.out)$('#scs').appendChild(s.out);e.scrollTop=sy0}
+function scRetake(){scMeta();scFile(true,false,f=>{if(SCN){if(!SCN.pages.length){SCN.rd={};SCN.rdc='';SCN.det='';if(!SCN.tdn)SCN.dn=''}SCN.q.unshift(f[0]);scNext()}})}
+function scKeep(){const s=SCN;scMeta();if(!s.out)return true;try{s.pages.push({d:scB64(s.out),n:s.dn});s.out=s.src=null;return true}catch(e){st('الصورة كبيرة كتير، جرّب «أبيض وأسود»');return false}}
 /* الصفحة الحالية ما بتنحسب إلا لما توصل الصورة الجديدة، حتى إذا سكّر الكاميرا ما يضيع شي */
-function scMore(){scMeta();const i=document.createElement('input');i.type='file';i.accept='image/*';i.setAttribute('capture','environment');i.className='hide';document.body.appendChild(i);i.onchange=()=>{const f=i.files[0];i.remove();if(f&&SCN&&scKeep()){SCN.q.push(f);scNext()}};i.oncancel=()=>i.remove();i.click()}
+function scMore(){scMeta();scFile(true,false,f=>{if(SCN&&scKeep()){SCN.q.push(f[0]);scNext()}})}
 /* تحديد الزوايا باليد */
 function scCropUi(){const s=SCN,box=$('#scs').getBoundingClientRect(),W=s.src.width,H=s.src.height,k=Math.min((box.width-36)/W,(box.height-36)/H),w=W*k,h=H*k,el=$('#scw');s.tq=(s.quad||[[.04,.04],[.96,.04],[.96,.96],[.04,.96]]).map(p=>[...p]);
   const c=fitCv(s.src,1200);c.style.cssText='width:100%;height:100%;display:block;max-width:none;max-height:none';el.style.width=w+'px';el.style.height=h+'px';el.appendChild(c);
   el.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 1 1" preserveAspectRatio="none"><polygon fill="#2f9bff33" stroke="#2f9bff" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`+[0,1,2,3].map(i=>`<i data-i="${i}"></i>`).join(''));
   const dr=()=>{el.querySelector('polygon').setAttribute('points',s.tq.map(p=>p.join(',')).join(' '));el.querySelectorAll('i').forEach((h,i)=>{h.style.left=s.tq[i][0]*100+'%';h.style.top=s.tq[i][1]*100+'%'})};dr();
   el.querySelectorAll('i').forEach(h=>{h.onpointerdown=e=>{e.preventDefault();h.setPointerCapture(e.pointerId);h.onpointermove=m=>{const R=el.getBoundingClientRect();s.tq[+h.dataset.i]=[Math.min(1,Math.max(0,(m.clientX-R.left)/R.width)),Math.min(1,Math.max(0,(m.clientY-R.top)/R.height))];dr()}};h.onpointerup=h.onpointercancel=()=>{h.onpointermove=null}})}
-function scCropOk(){const s=SCN;if(!qConvex(s.tq)||qArea(s.tq)<.01){st('الزوايا متداخلة، رتّبها على أطراف الورقة');return}s.quad=s.tq;s.crop=false;scRun()}
+function scCropOk(){const s=SCN;if(!qConvex(s.tq)||qArea(s.tq)<.01){st('الزوايا متداخلة، رتّبها على أطراف الورقة');return}s.quad=s.tq;s.crop=false;scRun().then(scReadNow)}
 function scCropFull(){const s=SCN;s.quad=null;s.found=true;s.crop=false;scRun()}
-async function scSave(){const s=SCN;if(!s||s.busy||!scKeep())return;s.busy='عم ينحفظ...';scUi();
-  const T=Date.now(),nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);let r=s.rec&&SELF.pharm.find(x=>x.id==s.rec);const isNew=!r;
-  if(isNew){r={id:nid('r'),kind:s.m.kind,docs:[]};if(s.m.name)r.name=s.m.name;if(s.m.date)r.date=s.m.date}
-  const base=(r.docs||[]).length,ds=s.pages.map((d,i)=>({id:nid('d')+i,n:'صفحة '+(base+i+1),at:T,d}));
+async function scSave(){const s=SCN;if(!s||s.busy||s.rd1||!s.cat||!scKeep())return;s.busy='عم ينحفظ...';scUi();
+  const T=Date.now(),nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6),L=SELF[s.cat];let r=s.tgt&&L.find(x=>x.id==s.tgt);const isNew=!r;if(isNew)r={id:nid('r'),docs:[]};
+  const base=(r.docs||[]).length,np=s.pages.length,ds=s.pages.map((p,i)=>({id:nid('d')+i,n:s.cat=='pharm'?'صفحة '+(base+i+1):(p.n||s.dn||'مستند')+(np>1?' '+(i+1):''),at:T,d:p.d}));
   const all=Promise.all(ds.map(x=>SCOL.doc('img-'+x.id).set({d:x.d,mime:'image/jpeg',n:x.n,rec:r.id,at:T})));let late=false;
   try{late=await Promise.race([all.then(()=>false),new Promise(z=>setTimeout(()=>z(true),25000))])}
   catch(e){s.busy='';scUiFail();return}
-  ds.forEach(x=>{IMG[x.id]='data:image/jpeg;base64,'+x.d;(r.docs=r.docs||[]).push({id:x.id,n:x.n,at:x.at})});r.u=T;if(isNew)SELF.pharm.push(r);
+  ds.forEach(x=>{IMG[x.id]='data:image/jpeg;base64,'+x.d;(r.docs=r.docs||[]).push({id:x.id,n:x.n,at:x.at})});for(const f of SC[s.cat].f){const v=s.m[f[0]];if(v)r[f[0]]=v;else if(f[0]in s.tc)delete r[f[0]]}r.u=T;if(isNew)SELF[s.cat].push(r);
   const sv=selfSave();if(late){all.catch(()=>st('في وثيقة ما انرفعت على السحابة'));}else await Promise.race([sv,new Promise(z=>setTimeout(z,8000))]);
-  scClose();SCAT='pharm';SREC=r.id;SEC='self';render();scrollTo(0,0);st(late?'النت بطيء: الوثيقة محفوظة على الجهاز، خلي البرنامج مفتوح لترتفع':'انحفظت الوثيقة ✓')}
+  const cat=s.cat;scClose();SCAT=cat;SREC=r.id;SEC='self';render();scrollTo(0,0);st(late?'النت بطيء: الوثيقة محفوظة على الجهاز، خلي البرنامج مفتوح لترتفع':'انحفظت بـ «'+SC[cat].t+'» ✓')}
 /* إذا فشل الرفع بتضل الصفحات موجودة لتجرب مرة تانية */
 function scUiFail(){const e=$('#scn');e.innerHTML=`<div class="ivb"><b>ما انحفظت الوثيقة</b></div><div class="scf" style="margin:auto 0"><p style="margin:0">فشل الرفع على السحابة. تأكد من النت والـ VPN وجرّب مرة تانية، الصور لسا موجودة.</p><p class="row" style="margin:0"><button class="btn" onclick="scSave()">جرّب مرة تانية</button><button class="btn s" onclick="sure(this,scClose)">إلغاء</button></p></div>`}
 
+function scanCard(t){return `<div class="c"><p class="row" style="margin:0"><button class="btn" style="flex:1;justify-content:center;gap:8px;min-height:52px" onclick="scPick(true)">${svg('cam',20)} ${t}</button><button class="btn s" style="min-height:52px" onclick="scPick(false)">من الاستوديو</button></p><p class="mu" style="margin:8px 0 0"><small>الصورة بتتوضّح وبتنقرا لحالها، والخانات بتتعبّى. إنت بس راجعها واحفظ. إذا اخترت أكتر من صورة سوا، بينحسبوا صفحات لوثيقة وحدة.</small></p></div>`}
 function pharmList(){
   const c=SC.pharm,A=SELF.pharm,ks=PKINDS.filter(k=>A.some(r=>r.kind==k));if(PHK&&!ks.includes(PHK))PHK='';
   return topbar(c.t,"SCAT=null;PHQ='';PHK='';render()")+
-   `<div class="c"><p class="row" style="margin:0"><button class="btn" style="flex:1;justify-content:center;gap:8px;min-height:52px" onclick="scPick(true)">${svg('cam',20)} صوّر وثيقة</button><button class="btn s" style="min-height:52px" onclick="scPick(false)">من الاستوديو</button></p><p class="mu" style="margin:8px 0 0"><small>كل صورة بتنقص وبتتعدّل وبتتوضّح لحالها. إذا اخترت أكتر من صورة سوا، بينحفظوا صفحات بوثيقة وحدة.</small></p></div>`+
+   scanCard('صوّر وثيقة')+
    (A.length?`<div class="c"><input id="phq" type="search" placeholder="ابحث بالاسم أو الرقم أو التاريخ" value="${esc(PHQ)}" oninput="PHQ=this.value;$('#phl').innerHTML=pharmRows()" style="width:100%">${ks.length>1?`<p class="row" style="margin:8px 0 0">${['',...ks].map(k=>`<button class="btn ${PHK==k?'':'s'}" style="padding:6px 12px;font-size:14px" onclick="PHK='${k}';render()">${k||'الكل'}</button>`).join('')}</p>`:''}</div>`:'')+
    `<div id="phl">${pharmRows()}</div>`}
+/* ===== قراءة الوثيقة على الجهاز نفسه: Tesseract للكلمات، وقارئ أرقام هندية خاص بخط إيصالات المالية ===== */
+let OCW=null;
+const OCD=/*TPL*/{"/": ["00000014520000003762000001684100000487200000279400000048720000027840000004872000002684100000497200000279400000158610000027830000002551000000", "00000014520000003762000002684100001486200000279400000048720000026841000003762000002684100001486200000267410000147510000014520000001331000000"], "1": ["02542000001378410000026974100001379620000014873000000158620000002773000000157410000014873000000378410000026841000001574100000147410000013420", "00255200000137851000003796200000148830000002685100000147620000002562000000146410000014741000001464100000156300000025520000002441000000121000", "01465200000148841000003797300000148951000002697310000037841000001575100000147510000003762000000276200000026520000001452000000134200000012310", "01563100000269620000015995100000269730000003894100000168620000013772000000267300000004741000000376100000037620000003761000000254100000013200", "00144200000027841000002796200000159730000003884100000278510000015872000001487200000026720000002672000000267200000026720000001562000000134200", "00034200000015731000002785100000269720000014884100000278410000015851000000387200000027830000002673000000267300000026730000002662000000143100", "00256310000026851000001586200000049830000003993000000389400000027941000001585100000158510000015862000001498300000049930000003993000000266200", "00256520000036973000002687410000158841000015885100001488520000147862000003797300000279741000027974100002697410000258741000014773100001254200"], "2": ["24421113422675434662258887886213799987410148986420003786310000268620000014873000001378510000025862000000367310000014641000000364100000024310", "13431000001576312210158865653013798875200258864210014884100000367410000026741000001574100000036410000002541000000254100000025410000001321000", "23211113534775434674378887886314799998410147997520001588520000036741000001476300000026751000001476200000026730000001464100000035310000001221", "14420024312575334641158876774114799885200258875210013675200000147510000014762000001487200000037720000002563000000146200000013520000000231000", "24310002433763111464378644566325888887521379987620026885421002686310000157520000003652000000265200000026520000002652000000255200000013310000", "14310002322674222562279765676227999887411589887420036874310001586200000037720000002673000000156300000014641000000354100000025310000001320000", "25510014633774223674268766776215998876311588654210148731100014872000000377300000026730000002673000000267410000015851000001586200000136410000", "46520025646974224785588766787448998898624799887631379865421037984210002797410000269741000026984100002588410000258851000025885200001466410000"], "3": ["00000000002210123232564346766568877888754798655642158631121002652000000146410000002551000000255200000014420000001331000000011100000000000000", "33111343216643578764688778998448985467632686212221147620000002663000000157410000014751000001475200000036510000002651000000253100000012200000", "23211122215754456665698878898658987667533786322221258520000014762000000266200000025620000002562000000256200000015620000001342000000012100000", "32100122225643346665588777898647997667742587422221137620000002663000000157310000014641000000354100000025410000002541000000242000000012100000", "24310232334762135454478545777526888887641489985431027874210002675200000157510000014752000000365200000026520000002652000000265200000025410000", "43100232236742246445787667877668998899844798767762268742232114762000000277200000026730000001563100000036410000002541000000253100000013200000", "44201221336731253256685357536658877877864898777875378643443227741011102784100000268410000026741000002674100000268510000015751000001353100000", "23311112325763344575698567778758988988974899988875489865554237863111102686200000258720000025872000001587200000148720000013652000000122100000"], "4": ["00024541000036763000026863100014895200000379842000014798510000136972000001475100000134200000122100000146431000015887531000247897310001357631", "01354100001378510000268731000048963100003798642000247898510001369952000013674100001222100001442100000157642210014788764200146888730001245652", "00013553100013786300002686310001488520000159974100014799731000136885100001466310000244310000244200000257410000027975310001589874100024777520", "01356520001367751000268632000048852100004797532000257887410012369962000003674100001133200001321000001354211000147754321002578876420024577652", "00135410000146741000137741000015751000002574210000268764200014799741000147973100002663100001353000000155200000025642232101578776410025777631", "00024310000025641000013652000002564100001378642000137997410001468841000025752000013542100001453100000267532100037987641002578985200123576410", "00135530000146762000136753100026742000002774210000268764200014799620000268741000147631000026731000002773111110267544444114788887520135666531", "00246531000257874100148986310026985210002797421000269865200014899731001379963000158863100037973101104897423331379977776314789998730135666542"], "5": ["00112211000025665310014799873101488898620157546874026521368614641013763774100365698621246458985457632589888852135788763101135532100000110000", "00135765200026899852014788998502675579961464224797255200258726520014763652001366575200147668621247866985457985588888997325899987410256775420", "00123432100136787641136888887325864468853763113796463100158756200003776730000376785211367569853478744898789852258998863112577542100023321000", "00013421000025776410015899873102688898631477558985377312699747620137976741002697784100378678532358747986678852689989873136888864101355542100", "00136753100136998520015888973103675578512564124762365200266346410025744630002574452000256346311136624764456751378888873114788863100135653100", "00012210000014665210003799852102589998521366788974245334688636410136874641001587475322368648865678744798889852368999862113577763100122222100", "00134432000257887520158988985237963368735873113785796200159789510015988941001498895100149879620015985984334796379888898424789987420134444310", "00012221000025665310036899873126898899624797557984588523699669841158977974114897798422589769864579965898889974257999974202467764200012222100"], "6": ["36743321003799886200146789841001223574100000025410000002541000000266200000026730000002684100000158510000015872000001488400000026840000000353", "14542221001488776310036889841001235784100000257410000014630000001463100000147410000014751000000376200000026841000001586100000147620000002541", "36543332004798887310257889841001344673000001156300000014630000001463000000147410000014762000000277410000016972000001489500000027850000001453", "25542210002588664200136899851001357885200001245510000002552000000255200000025630000002574100000157410000014762000000367300000015640000000243", "24444443204788888730356888973012244577200001126720000002672000000267300000026741000001474100000037620000002773000000278400000015740000000232", "25422221004886665300479999841024788874100123456410000013651000000276200000026730000002674100000158720000003784000000267400000014630000000232", "36666665203788889720134446983001111388300000038830000003883000000278300000015741000001474100000147510000014862000000387200000027830000002562", "46766666416999889852467777885212222478520000027862000002796200000279720000026972000002687300000258850000015885000001489600000147860000002554"], "7": ["45310002435862001475488410378526962158730388326841026843672000375465100025666300001588520000149951000014994100000388300000027720000001441000", "44200001446741000266476310036514763015740157512673002663266200146546510002567741000036984100001599410000037841000002574100000036310000002320", "22100001224530000254475200146415630036620255225741014643673000255576200013678510000269841000015983000001586200000147510000013541000000122100", "23100001334741001474487311378326851158510387337830026855762001477663100026885200001599410000159830000003872000000266200000026620000001442000", "23100001325630000255685100037648730015742685103772148731475102784257300158546620003776741000278873000015897200000378510000025630000001221000", "44100000236730000156785100037769730015863785103773148621575102784266300158546510003886630000269962000003895100000278300000026620000001441000", "22100001225520000255674100147647620026732673103762147511574103762366300277457510015877730000379862000026996200001598410000137620000001331000", "24310013425762002675687411379658851148843786226873258744785114886687410379888620026999851001589974100137997200002698520000157741000013432000"], "8": ["00122100000015520000002673000000268410000027961000003797300001477741000256566200036536851026742487415873026863696201478557410015863310000244", "01221000000144200000026741000002686200000269730000036874100014656631002673475200377225752058620367527841014785663000148643100002551100000012", "00013200000003651000001586200000269720000037984100014788510001565662000365346410156412663136630157624751003685663100147754100002552200000022", "00132100000025410000002673000000279510000036962000024577300002654751000464367310267314862047620268516841014884652000269732000003760000000133", "00013310000003662000001488410000269951000037997300014777841002565686200365348730157412685126730148734762003785674100159656200003762310000133", "00024310000002651000000487300000259841000026885100004668730002664685100375248730268412785138720148736851003895773000269754100003652100000133", "00012310000002673100001489510000159962000026897300003777741001575576200366236730147511574126741147624762002673574100157555200002652210000122", "00012210000013663100002588510001379862000148997410025899851002687786201378568730158744884136862378524885126873687311588456410136642220001231"], "9": ["00246641000257996200146768730025532574102652257410278657841015788984100244578410001125851000001486200000148841000002796200000158720000013541", "14677410003789972000576578410055214751005532476200577679831037888984101355578510011114862000000277300000026851000001487300000027840000001453", "01477520001378985100256569720026523773003663367300268778841014799984100135678410000125751000000377200000026730000001585100000037620000002431", "00146520000137985100025788720014644773101574477410258778741014789985100245678620001224663000000257410000015762000000376200000025510000001331", "01478741001478897310367536851048720376204873137730268756884113687898410124458841000112685100000147510000003762000000376200000027730000001563", "02467653102579998631478878984158854688525885348962589755897347998899742477788974013445797400011268840000025885000001588500000037850000002564"]}/*END*/;
+function ocLoad(){return OCW=OCW||(async()=>{
+  if(!window.Tesseract)await new Promise((r,j)=>{const s=document.createElement('script');s.src='ocr/tesseract.min.js';s.onload=r;s.onerror=()=>{s.remove();j('net')};document.head.appendChild(s)});
+  const b=new URL('ocr/',location.href).href,w=await Tesseract.createWorker('ara',1,{workerPath:b+'worker.min.js',corePath:b,langPath:b,workerBlobURL:false,gzip:true,errorHandler:()=>{}});
+  await w.setParameters({tessedit_pageseg_mode:'6'});return w})().catch(e=>{OCW=null;throw e})}
+/* بيشيل الخلفية الملوّنة (زخرفة وزارة المالية) والظل، وبيترك الحبر الغامق بس */
+function ocClean(src){
+  const c=fitCv(src,2200),W=c.width,H=c.height,g=c.getContext('2d',{willReadFrequently:true}),I=g.getImageData(0,0,W,H),d=I.data,N=W*H,m=new Uint8Array(N);
+  for(let i=0,j=0;i<N;i++,j+=4)m[i]=Math.max(d[j],d[j+1],d[j+2]);
+  const cs=20,gw=Math.ceil(W/cs),gh=Math.ceil(H/cs);let b=new Float32Array(gw*gh);
+  for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const v=[];for(let j=y*cs;j<Math.min(H,y*cs+cs);j+=3)for(let i=x*cs;i<Math.min(W,x*cs+cs);i+=3)v.push(m[j*W+i]);v.sort((p,q)=>p-q);b[y*gw+x]=v[Math.floor(v.length*.8)]}
+  const ps=(R,f,z)=>{const n=new Float32Array(b.length);for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){let a=z,k=0;for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const Y=y+j,X=x+i;if(Y>=0&&X>=0&&Y<gh&&X<gw){a=f(a,b[Y*gw+X]);k++}}n[y*gw+x]=z===0.5?(a-.5)/k:a}b=n};
+  ps(1,Math.max,0);ps(1,Math.min,999);ps(1,(p,q)=>p+q,.5);
+  const o=new Uint8Array(N);
+  for(let y=0;y<H;y++){const v=Math.min(gh-1,Math.max(0,(y+.5)/cs-.5)),y1=v|0,y2=Math.min(gh-1,y1+1),fy=v-y1;for(let x=0;x<W;x++){const u=Math.min(gw-1,Math.max(0,(x+.5)/cs-.5)),x1=u|0,x2=Math.min(gw-1,x1+1),fx=u-x1,B=(b[y1*gw+x1]*(1-fx)+b[y1*gw+x2]*fx)*(1-fy)+(b[y2*gw+x1]*(1-fx)+b[y2*gw+x2]*fx)*fy,r=m[y*W+x]/Math.max(30,B);o[y*W+x]=B<60?255:Math.min(255,Math.max(0,(r-.48)/.44*255))}}
+  /* ميلان السطور */
+  const k=4,w=(W/k)|0,h=(H/k)|0,pt=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){let s=0;for(let j=0;j<k;j++)for(let i=0;i<k;i++)s+=255-o[(y*k+j)*W+x*k+i];if(s>700)pt.push(x-w/2,y,Math.min(s,2500))}
+  let an=0,bv=-1;for(let a=-10;a<=10;a+=.5){const t=Math.tan(a*Math.PI/180),q=new Float64Array(h*2);for(let i=0;i<pt.length;i+=3){const Y=Math.round(pt[i+1]+pt[i]*t+h/2);if(Y>=0&&Y<h*2)q[Y]+=pt[i+2]}let v=0;for(let i=1;i<q.length;i++)v+=(q[i]-q[i-1])**2;if(v>bv){bv=v;an=a}}
+  for(let i=0,j=0;i<N;i++,j+=4){d[j]=d[j+1]=d[j+2]=o[i];d[j+3]=255}g.putImageData(I,0,0);
+  const r=mkCv(W,H),q=r.getContext('2d',{willReadFrequently:true});q.fillStyle='#fff';q.fillRect(0,0,W,H);q.translate(W/2,H/2);q.rotate(an*Math.PI/180);q.drawImage(c,-W/2,-H/2);r.lv=bv/pt.length/W;return r}
+function ocBlobs(cv){const W=cv.width,H=cv.height,d=cv.getContext('2d').getImageData(0,0,W,H).data,N=W*H,b=new Uint8Array(N),L=new Int32Array(N),stk=new Int32Array(N),out=[];
+  for(let i=0;i<N;i++)b[i]=d[i*4]<225?1:0;let id=0;
+  for(let i=0;i<N;i++){if(!b[i]||L[i])continue;id++;let sp=0,n=0,x0=W,x1=0,y0=H,y1=0;stk[sp++]=i;L[i]=id;
+    while(sp){const p=stk[--sp],x=p%W,y=(p/W)|0;n++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){const X=x+k,Y=y+j;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;if(b[q]&&!L[q]){L[q]=id;stk[sp++]=q}}}
+    if(n>=5&&x1-x0<120&&y1-y0<120)out.push({id,n,x0,x1:x1+1,y0,y1:y1+1,w:x1-x0+1,h:y1-y0+1,cx:(x0+x1+1)/2,cy:(y0+y1+1)/2})}
+  /* الـ ٤ وأخواتها إذا انقطع حبرها: القطعتين فوق بعض بيصيروا وحدة */
+  const hs=out.filter(b=>b.h>11&&b.h<90&&b.h>b.w*1.12&&b.h<b.w*4.5).map(b=>b.h).sort((a,b)=>a-b),hh=hs.length>5?hs[Math.floor(hs.length*.55)]:26,dot=b=>b.h<hh*.42&&b.w<hh*.42,R=[...out].sort((a,b)=>a.cx-b.cx);
+  for(let i=0;i<R.length;i++){const a=R[i];if(a.x||dot(a)||a.h>hh*1.1||a.w>hh)continue;for(let j=i+1;j<R.length&&R[j].cx-a.cx<hh*.5;j++){const b=R[j];if(b.x||dot(b)||b.h>hh*1.1||b.w>hh)continue;const g=Math.max(a.y0,b.y0)-Math.min(a.y1,b.y1),H2=Math.max(a.y1,b.y1)-Math.min(a.y0,b.y0);
+    if(g>-hh*.4&&g<hh*.25&&H2<hh*1.35){b.x=1;a.ids=[...(a.ids||[a.id]),b.id];a.n+=b.n;a.x0=Math.min(a.x0,b.x0);a.x1=Math.max(a.x1,b.x1);a.y0=Math.min(a.y0,b.y0);a.y1=Math.max(a.y1,b.y1);a.w=a.x1-a.x0;a.h=a.y1-a.y0;a.cx=(a.x0+a.x1)/2;a.cy=(a.y0+a.y1)/2;break}}}
+  return{W,L,hh,out:out.filter(b=>!b.x)}}
+/* شكل الحرف على شبكة 10×14 */
+const OGW=10,OGH=14;
+function ocVec(B,b){const v=new Float32Array(OGW*OGH),S=3,s=Math.max(b.h/OGH,b.w/OGW),ox=b.cx-OGW*s/2,oy=b.cy-OGH*s/2;
+  for(let y=0;y<OGH;y++)for(let x=0;x<OGW;x++){let a=0;for(let j=0;j<S;j++)for(let i=0;i<S;i++){const X=Math.floor(ox+(x+(i+.5)/S)*s),Y=Math.floor(oy+(y+(j+.5)/S)*s);if(X>=b.x0&&X<b.x1&&Y>=b.y0&&Y<b.y1&&(B.L[Y*B.W+X]==b.id||b.ids&&b.ids.includes(B.L[Y*B.W+X])))a++}v[y*OGW+x]=a/S/S}
+  const o=new Float32Array(v.length);for(let y=0;y<OGH;y++)for(let x=0;x<OGW;x++){let a=0,k=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=x+i,Y=y+j,w=(i?1:2)*(j?1:2);k+=w;if(X>=0&&Y>=0&&X<OGW&&Y<OGH)a+=v[Y*OGW+X]*w}o[y*OGW+x]=a/k}
+  let m=0;for(const z of o)m+=z*z;m=Math.sqrt(m)||1;return o.map(z=>z/m)}
+function ocDigit(B,b){if(!OCD._){OCD._=[];for(const k in OCD)if(k!='_')for(const t of OCD[k]){const v=Float32Array.from(t,c=>c.charCodeAt(0)-48);let m=0;for(const z of v)m+=z*z;m=Math.sqrt(m);OCD._.push([k,v.map(z=>z/m)])}}
+  const v=ocVec(B,b),sc={};for(const [k,t] of OCD._){let s=0;for(let i=0;i<v.length;i++)s+=v[i]*t[i];if(!(sc[k]>s))sc[k]=s}
+  if(!OCD._.length)return{k:'',s:0,m:0};const r=Object.entries(sc).sort((a,b)=>b[1]-a[1]);return{k:r[0][0],s:r[0][1],m:r[0][1]-(r[1]?r[1][1]:0)}}
+/* بيمشي من بعد الكلمة لليسار: نقطتين، وبعدها الأرقام */
+function ocNum(B,box,hh){let x=box.x0,cy=(box.y0+box.y1)/2,yy=null,run=[],col=0;const th=hh;
+  const near=B.out.filter(b=>b.cx<box.x0+th*.3&&b.cx>box.x0-th*22&&Math.abs(b.cy-cy)<th*1.6).sort((a,b)=>b.cx-a.cx);
+  /* النقطتين */
+  for(const a of near){if(a.h>th*.4||a.w>th*.4||x-a.cx>th*6)continue;const p=near.find(b=>b!=a&&Math.abs(b.cx-a.cx)<th*.25&&b.h<th*.4&&b.w<th*.4&&b.cy-a.cy>th*.25&&b.cy-a.cy<th*.9);if(p&&!near.some(b=>b!=a&&b!=p&&Math.abs(b.cx-a.cx)<th*.4&&b.h>th*.4&&Math.abs(b.cy-(a.cy+p.cy)/2)<th*.8)){col=1;x=a.x0;yy=(a.cy+p.cy)/2;break}}
+  if(!col)yy=cy;let lx=x,mn=9,first=true;
+  for(const b of near){if(b.cx>=x-1||Math.abs(b.cy-yy)>th*.65)continue;const gap=lx-b.x1;if(gap>th*(first?(col?4:3):1.25))break;
+    if(b.h<th*.42){if(b.w<th*.42&&b.n>th*th*.008){run.push('0');lx=b.x0;first=false}continue}
+    if(b.h>th*1.5||b.w>th*1.2){if(gap<th*.9&&run.length)return null;break}const r=ocDigit(B,b);if(r.s<.8||r.m<.012)return null;if(r.k=='5'&&b.h<th*.55)return null;mn=Math.min(mn,r.s);run.push(r.k);lx=b.x0;first=false;yy=yy*.6+b.cy*.4}
+  return run.length?{t:run.reverse().join(''),s:mn,x0:lx}:null}
+const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(n[j-1]+1,p[j]+1,p[j-1]+(a[i-1]!=b[j-1]));p=n}return p[b.length]};
+const ocN=s=>s.replace(/[\u200e\u200f\u064b-\u0652ـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^\u0621-\u064a]/g,'');
+const ocIs=(w,t,k=1)=>w.n.length>=t.length-k&&lev(w.n,ocN(t))<=k;
+
+const okN=z=>z.c>=60&&/^[:؛;,.]?[\d٠-٩\/.\-]+[:,.]?$/.test(z.t);
+const dgN=t=>String(t).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[^\d\/.\-]/g,'').replace(/^[\/.\-]+|[\/.\-]+$/g,'');
+/* تعريف كل نوع وثيقة: كيف منعرفها، وشو مناخد منها */
+const OCF={
+ people:[['name','t',['الاسم والنسبة','الاسم الكامل','الاسم والشهرة','الاسم']],['last','t',['النسبة','الشهرة','الكنية']],['father','t',['اسم الاب']],['mother','t',['اسم الام','اسم ونسبة الام']],['bplace','t',['مكان الولادة','محل الولادة']],['birth','d',['تاريخ الولادة','تاريخ الميلاد','وتاريخ الولادة','الولادة']],['nid','n',['الرقم الوطني'],/^\d{10,11}$/],['idno','n',['رقم الهوية','رقم البطاقة'],/^\d{5,11}$/],['pass','n',['رقم الجواز','رقم جواز السفر'],/^\d{6,10}$/],['passx','d',['تاريخ الانتهاء','تاريخ انتهاء الصلاحية']]],
+ meters:[['sub','n',['رقم الاشتراك','رقم المشترك','الاشتراك','رقم الهاتف'],/^\d{4,14}$/],['num','n',['رقم العداد','العداد'],/^\d{4,14}$/],['owner','t',['اسم المشترك','المشترك','اسم الزبون','الاسم']],['name','t',['العنوان','عنوان المشترك']]],
+ cars:[['plate','n',['رقم اللوحة','رقم المركبة','اللوحة'],/^\d{4,8}$/],['name','t',['الماركة','الصانع','نوع المركبة','الطراز']],['year','n',['سنة الصنع'],/^(19|20)\d\d$/],['color','t',['اللون']],['chassis','n',['رقم الشاسيه','رقم الهيكل'],/^\d{5,17}$/],['engine','n',['رقم المحرك'],/^\d{4,15}$/],['owner','t',['اسم المالك','المالك']]],
+ props:[['num','n',['رقم العقار','العقار رقم','العقار'],/^\d{1,7}$/],['zone','t',['المنطقة العقارية']],['area','n',['المساحة'],/^\d{1,6}$/],['owner','t',['اسم المالك','المالك']],['addr','t',['العنوان']]],
+ pharm:[['num','n',['جباية الي رقم','رقم الايصال','رقم الترخيص','رقم السجل','رقم الوثيقة'],/^\d{3,14}$/],['date','d',['تاريخ الدفع','تاريخ الاصدار','التاريخ','بتاريخ']],['exp','d',['تاريخ الانتهاء','ينتهي بتاريخ','صالح لغاية','تاريخ انتهاء الصلاحية']],['amt','n',['المبلغ المدفوع','مجموع المبلغ المدفوع','المدفوع','المبلغ','المجموع'],/^[1-9]\d{1,11}$/],['yr','n',['سنة التكليف'],/^20[0-4]\d$/]],
+ other:[]};
+const OCL=[...new Set(Object.values(OCF).flat().flatMap(f=>f[2]).flatMap(x=>x.split(' ').map(ocN)).concat(['رقم','اسم','تاريخ','سنه','طريقه','وحده','نوع','المهنه','المكلف','الدافع','التكليف','العقار','الجنسيه','الجنس','المجموع','المبلغ','الدوره'].map(ocN)))].filter(x=>x.length>2);
+const wEq=(w,t)=>w.n&&(t.length<5?w.n==t:Math.abs(w.n.length-t.length)<2&&lev(w.n,t)<=1);
+let OCQ=Promise.resolve();
+function ocRead(cv,hint){return OCQ=OCQ.catch(()=>{}).then(()=>ocRead0(cv,hint))}
+async function ocRead0(cv,hint){
+  const W=await ocLoad(),pass=async(c,s)=>{const x=mkCv(Math.round(c.width*s),Math.round(c.height*s)),g=x.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,x.width,x.height);const {data}=await W.recognize(x);let q=0;
+    const L=(data.lines||[]).map((l,li)=>{const a=l.words.map(w=>({t:w.text.replace(/[\u200e\u200f]/g,''),n:ocN(w.text),c:w.confidence,s,x0:w.bbox.x0/s,x1:w.bbox.x1/s,y0:w.bbox.y0/s,y1:w.bbox.y1/s})).sort((a,b)=>b.x1-a.x1);a.forEach((w,i)=>{w.L=a;w.i=i;if(w.n.length>3&&w.c>70)q+=w.n.length});return a});return{L,q}};
+  /* الصورة المقلوبة: منعرف اتجاه السطور، وبعدها مندوّر على أوضح قراءة */
+  let c=ocClean(cv),rot=0;const c9=ocClean(scRot(cv,1)),side=c9.lv>c.lv*1.25;if(side){c=c9;rot=1}
+  let p=await pass(c,.52);if(p.q<25){const r2=(rot+2)%4,c2=ocClean(scRot(cv,r2)),p2=await pass(c2,.52);if(p2.q>p.q*1.5){p=p2;c=c2;rot=r2}}
+  if(p.q<25&&!side){for(const r of [1,3]){const c2=r==1?c9:ocClean(scRot(cv,3)),p2=await pass(c2,.52);if(p2.q>p.q*1.5&&p2.q>=25){p=p2;c=c2;rot=r}}}
+  const p1=await pass(c,.72),o=ocParse([...p1.L,...p.L],ocBlobs(c),hint);o.rot=rot;o.q=Math.max(p.q,p1.q);return o}
+function ocParse(LS,B,hint){
+  const ws=LS.flat(),hh=B.hh,ph=s=>s.split(' ').map(ocN);
+  /* آخر كلمة من العنوان، شرط الكلمات اللي قبلها تكون معها */
+  const find=l=>{const P=ph(l),k=P.length-1;return ws.filter(w=>wEq(w,P[k])&&P.every((q,j)=>{const z=w.L.filter(x=>x.n)[w.L.filter(x=>x.n).indexOf(w)-k+j];return z&&(j<k?lev(z.n,q)<=1&&z.n.length>1:wEq(z,q))}))};
+  const seen=(...a)=>a.some(l=>find(l).length),any=(...a)=>a.filter(x=>ws.some(w=>wEq(w,ocN(x)))).length;
+  const after=w=>w.L.slice(w.i+1);
+  const vote=v=>(Object.entries(v).sort((a,b)=>b[1]-a[1])[0]||[''])[0];
+  const num=(ls,ok)=>{for(const l of ls){const v={},t={};for(const w of find(l)){let hit=0;for(const k of [1,1.12,.9,1.25,.8]){const r=ocNum(B,w,hh*k);if(r&&ok.test(r.t)){v[r.t]=(v[r.t]||0)+r.s;hit=1;break}}
+      if(!hit){let lx=w.x0;for(const z of after(w)){if(z.n.length>1||lx-z.x1>hh*7)break;const d=dgN(z.t);lx=z.x0;if(d&&okN(z)&&ok.test(d.replace(/[-.]/g,''))){(t[d]=t[d]||new Set()).add(z.s);if(/\d/.test(z.t)&&z.c>85)t[d].add('lat');break}}}}
+      if(Object.keys(v).length)return vote(v);
+      const s=Object.entries(t).filter(x=>x[1].size>1);if(s.length)return s[0][0].replace(/[-.]/g,'')}return''};
+  const isoD=t=>{const p=t.split(/[\/.\-]/).map(Number);if(p.length!=3)return'';let [d,m,y]=p;if(d>1900)[d,y]=[y,d];return y>1900&&y<2100&&m>0&&m<13&&d>0&&d<32?y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'):''};
+  const DR=/^(\d{1,2}[\/.\-]\d{1,2}[\/.\-](19|20)\d\d|(19|20)\d\d[\/.\-]\d{1,2}[\/.\-]\d{1,2})$/;
+  const date=ls=>{for(const l of ls){const v={},t={};for(const w of find(l)){let hit=0;for(const k of [1,1.12,.9,1.25,.8]){const r=ocNum(B,w,hh*k),d=r&&DR.test(r.t)&&isoD(r.t);if(d){v[d]=(v[d]||0)+r.s;hit=1;break}}
+      if(!hit){let lx=w.x0;for(const z of after(w)){if(z.n.length>1||lx-z.x1>hh*7)break;lx=z.x0;const d=okN(z)&&DR.test(dgN(z.t))&&isoD(dgN(z.t));if(d){(t[d]=t[d]||new Set()).add(z.s);if(/\d/.test(z.t)&&z.c>85)t[d].add('lat');break}}}}
+      if(Object.keys(v).length)return vote(v);const s=Object.entries(t).filter(x=>x[1].size>1);if(s.length)return s[0][0]}return''};
+  const text=(ls,skip)=>{for(const l of ls){let best='',bc=0;for(const w of find(l)){const P=w.L.filter(x=>x.n),pv=P[P.indexOf(w)-1];if(l=='الاسم'&&pv&&w.x1<pv.x0&&pv.x0-w.x1<hh*2)continue;
+      const a=[];let lx=w.x0,cs=0;for(const z of after(w)){if(!z.n){if(/\d|[٠-٩]/.test(z.t))break;continue}if(lx-z.x1>hh*(a.length?2.4:7))break;if(OCL.some(q=>wEq(z,q))||a.length>4)break;if(z.n.length<2)break;if(z.c<45){a.length=0;break}a.push(z.t.replace(/[^\u0621-\u0652 ]/g,''));cs+=z.c;lx=z.x0}
+      if(a.length&&cs/a.length>bc&&cs/a.length>=60){bc=cs/a.length;best=a.join(' ')}}
+    if(best)return best}return''};
+  const TX=[['دخل مقطوع','ضريبة دخل مقطوع'],['ارباح حقيقية','ضريبة أرباح حقيقية'],['رواتب واجور','ضريبة رواتب وأجور'],['الرواتب والاجور','ضريبة رواتب وأجور'],['ريع العقارات','ضريبة ريع عقارات'],['انفاق استهلاكي','رسم إنفاق استهلاكي']],tx=TX.find(x=>seen(x[0]));
+  let cat='',dn='',kind='',org='';const bill=any('فاتورة','الاشتراك','المشترك','العداد','التأشيرة','الدورة','الاستهلاك')>0;
+  if(tx||seen('سنة التكليف','رقم المكلف','اسم المكلف')||(any('الضريبة','ضريبة')&&any('المالية','جباية'))){cat='pharm';kind='إيصال ضريبة';org='وزارة المالية'}
+  else if(seen('جواز سفر','جواز السفر'))[cat,dn]=['people','جواز سفر'];
+  else if(seen('رخصة قيادة','اجازة سوق','شهادة سوق','رخصة سوق','شهادة قيادة'))[cat,dn]=['people','شهادة سواقة'];
+  else if(seen('رخصة سير','رخصة السير')||any('الشاسيه','الهيكل','المحرك','المركبة','اللوحة','السيارة')>1)[cat,dn]=['cars',any('التأمين','تأمين')?'تأمين':'رخصة سير'];
+  else if(seen('دفتر عائلة','دفتر العائلة','بيان عائلي'))[cat,dn]=['people','دفتر عائلة'];
+  else if(seen('اخراج قيد','قيد مدني','قيد فردي','القيد المدني'))[cat,dn]=['people','إخراج قيد'];
+  else if(seen('الرقم الوطني','البطاقة الشخصية','بطاقة شخصية','الهوية الشخصية')||(any('النسبة')&&seen('اسم الاب','اسم الام')))[cat,dn]=['people','هوية شخصية'];
+  else if(any('الكهرباء','كهرباء')&&bill)[cat,kind]=['meters','كهرباء'];
+  else if(any('المياه','مياه')&&bill)[cat,kind]=['meters','مياه'];
+  else if(any('الغاز','غاز')&&bill)[cat,kind]=['meters','غاز'];
+  else if(any('الانترنت','انترنت')&&bill)[cat,kind]=['meters','إنترنت'];
+  else if(any('الاتصالات','الهاتف','هاتف')&&bill)[cat,kind]=['meters','هاتف أرضي'];
+  else if(seen('سند تمليك','قيد عقاري','القيد العقاري','المصالح العقارية','المنطقة العقارية'))[cat,dn]=['props',seen('سند تمليك')?'سند تمليك':'قيد عقاري'];
+  else if(any('الصيادلة','نقابة')>1||seen('نقابة الصيادلة','نقابة صيادلة'))[cat,kind,org]=['pharm','نقابة الصيادلة','نقابة الصيادلة'];
+  else if(any('التأمينات')&&any('الاجتماعية'))[cat,kind,org]=['pharm','تأمينات اجتماعية','التأمينات الاجتماعية'];
+  else if(seen('سجل تجاري','السجل التجاري'))[cat,kind]=['pharm','سجل تجاري'];
+  else if(seen('وزارة الصحة','مديرية الصحة','مديرية صحة'))[cat,kind,org]=['pharm',any('ترخيص','رخصة')?'ترخيص':'وزارة الصحة','وزارة الصحة'];
+  if(cat=='meters')dn='فاتورة '+kind;
+  const use=cat||hint,m={};
+  for(const [k,ty,ls,ok] of OCF[use]||[]){const v=ty=='n'?num(ls,ok):ty=='d'?date(ls):text(ls);if(v)m[k]=v}
+  if(use=='people'){if(m.last&&m.name&&!m.name.includes(m.last))m.name+=' '+m.last;delete m.last;if(dn&&dn!='جواز سفر')delete m.passx}
+  if(use=='pharm'){if(kind)m.kind=kind;if(org)m.org=org;const y=m.yr;delete m.yr;if(kind=='إيصال ضريبة')m.name=(tx?tx[1]:'إيصال ضريبة')+(y?' '+y:'')}
+  if(use=='meters'){if(kind)m.kind=kind;const d=date(['تاريخ الفاتورة','تاريخ الدفع','التاريخ','تاريخ الاصدار']);if(d)dn+=' '+d}
+  return{cat,dn,m}}
 function pharmRows(){const q=normNum(PHQ).trim().toLowerCase(),c=SC.pharm,L=SELF.pharm.filter(r=>(!PHK||r.kind==PHK)&&(!q||q.split(/\s+/).every(w=>normNum([r.kind,r.name,r.num,r.org,r.amt,r.date,r.note].join(' ')).toLowerCase().includes(w)))).sort((a,b)=>(b.date||iso(new Date(b.u||0))).localeCompare(a.date||iso(new Date(a.u||0)))||(b.u||0)-(a.u||0));
   return L.length?L.map(r=>`<div class="c rc" onclick="SREC='${r.id}';render();scrollTo(0,0)"><div class="row" style="justify-content:space-between"><b>${esc(c.title(r))}</b><small class="mu">${r.date?esc(fshow(['','','date'],r.date)):''}${(r.docs||[]).length?' · 📎 '+r.docs.length:''}</small></div>${c.sub(r)?`<small class="mu">${esc(c.sub(r))}</small>`:''}</div>`).join(''):`<div class="c"><p class="mu">${SELF.pharm.length?'ما في نتيجة.':'ما في وثائق لهلأ. كبسة على «صوّر وثيقة» وبتبلّش.'}</p></div>`}
 
